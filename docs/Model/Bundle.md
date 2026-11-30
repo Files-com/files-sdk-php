@@ -499,6 +499,7 @@ $bundle->update([
 $bundle = \Files\Model\Bundle::find($id);
 
 $bundle->update_bundle([
+  'path' => "path",
   'recursive' => true,
 ]);
 ```

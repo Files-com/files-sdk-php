@@ -13,6 +13,7 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $key Stable application key.
  * @property string|null $name Application display name.
  * @property string|null $brand Application branding key.
+ * @property string|null $logo_url URL of the application's square logo image.
  * @package Files
  */
 class AutomationApplication
@@ -113,5 +114,14 @@ class AutomationApplication
     public function getBrand()
     {
         return isset($this->attributes['brand']) ? $this->attributes['brand'] : null;
+    }
+    /**
+     * URL of the application's square logo image.
+     *
+     * @return string|null
+     */
+    public function getLogoUrl()
+    {
+        return isset($this->attributes['logo_url']) ? $this->attributes['logo_url'] : null;
     }
 }

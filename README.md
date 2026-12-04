@@ -1,25 +1,18 @@
 # Files.com PHP SDK
 
-The Files.com PHP SDK provides a direct, high performance integration to Files.com from applications written in PHP.
+The Files.com PHP SDK lets PHP applications manage files, folders, users, and other resources through the Files.com API.
 
-Files.com is the cloud-native, next-gen MFT, SFTP, and secure file-sharing platform that replaces brittle legacy servers with one always-on, secure fabric. Automate mission-critical file flows—across any cloud, protocol, or partner—while supporting human collaboration and eliminating manual work.
-
-With universal SFTP, AS2, HTTPS, and 50+ native connectors backed by military-grade encryption, Files.com unifies governance, visibility, and compliance in a single pane of glass.
-
-The content included here should be enough to get started, but please visit our
-[Developer Documentation Website](https://developers.files.com/php/) for the complete documentation.
+The [developer documentation](https://developers.files.com/php/) provides the complete API reference and additional guides for integrating the SDK into your application.
 
 ## Introduction
 
 For integration choices and credential scope, start with [SDKs & APIs](https://www.files.com/docs/clients-and-protocols/sdks-and-apis). [Scripts, APIs & Application Workflows](https://www.files.com/docs/automated-workflows/scripts-apis-and-application-workflows) explains how to coordinate Files.com operations with the work your application owns.
 
-The Files.com PHP SDK provides convenient access to all of Files.com from applications written in PHP.
-
-You can use it to directly work with files and folders as well as perform management tasks such as adding/removing users, onboarding counterparties, retrieving information about automations and more.
+The Files.com PHP SDK gives your application access to file and folder operations as well as administrative tasks, such as adding or removing users, onboarding partners and retrieving information about Automations.
 
 ### Installation
 
-The Files.com PHP SDK is installed using Composer. See https://packagist.org for more info.
+The PHP SDK is distributed through [Packagist](https://packagist.org/packages/files.com/files-php-sdk) and installed with [Composer](https://getcomposer.org/).
 
 First, install Composer if necessary:
 
@@ -85,17 +78,11 @@ Don't forget to replace the placeholder, `YOUR_API_KEY`, with your actual API ke
 
 Create a session with the username and password of an active user. The session uses that user's permissions, including any delegated administrative access. [Workspaces](https://developers.files.com/php/overview/workspaces) describes account scope and administrative access.
 
-Sessions use the exact same session timeout settings as web interface sessions. When a
-session times out, simply create a new session and resume where you left off. This process is not
-automatically handled by our SDKs because we do not want to store password information in memory without
-your explicit consent.
+Sessions use the same timeout settings as sessions in the web interface. When a session expires, create a new one and use it to authenticate subsequent SDK calls. The SDK does not renew sessions automatically because doing so would require keeping your password in memory without your explicit consent.
 
 #### Logging In
 
-To create a session, the `create` method is called on the `\Files\Model\Session` object with the user's username and
-password.
-
-This returns a session object that can be used to authenticate SDK method calls.
+To create a session, call `\Files\Model\Session::create()` with the user's username and password. The returned session object can be used to authenticate subsequent SDK calls.
 
 ```php title="Example Request"
 try {
@@ -109,7 +96,7 @@ try {
 
 #### Using a Session
 
-Once a session has been created, you can store the session globally, use the session per object, or use the session per request to authenticate SDK operations.
+Once you have created a session, you can configure it globally or use it to authenticate a particular object or request.
 
 ```php title="Example Request"
 ## You may set the returned session ID to be used by default for subsequent requests.
@@ -148,7 +135,7 @@ try {
 
 ## Configuration
 
-Global configuration is performed by setting properties directly on the `\Files\Files` class.
+Configure the PHP SDK globally by setting properties directly on the `\Files\Files` class.
 
 Use the `headers` request option for integration metadata. Do not put API keys, passwords, or other
 credentials in it. Use the SDK's `api_key` or `session_id` settings for Files.com authentication.
@@ -166,10 +153,9 @@ at a time, whatever this setting is; see Pagination.
 
 #### Base URL
 
-Set this to the full https:// URL of your Files.com subdomain (e.g. `https://MY-SUBDOMAIN.files.com`).
-This is not required in most cases, but one benefit of setting it is that it ensures that authentication failures will be logged to your site's API logs.  Without setting this, we won't know which site to associate the authentication failure with, and it won't be logged to your site's API logs.
-This is always required if your site is configured to disable global acceleration.
-This can also be set to use a mock server in development or CI.
+Setting a base URL is optional for most sites. Use your site's full HTTPS address, such as `https://MY-SUBDOMAIN.files.com`, to identify the site even when authentication fails. This allows those failures to appear in your site's API logs. Without a site-specific URL, Files.com cannot associate an authentication failure with your site or record it in those logs.
+
+You must set a site-specific base URL if your site has global acceleration disabled. You can also point the SDK at a mock server for development or CI.
 
 ```php title="Example setting"
 \Files\Files::setBaseUrl('https://MY-SUBDOMAIN.files.com');
@@ -256,15 +242,11 @@ To sort the returned data, pass in the ```sort_by``` method argument.
 Each resource supports a unique set of valid sort fields and can only be sorted by one field at a
 time.
 
-The argument value is a Php associative array that has a key of the resource field name sort on and
-a value of either ```"asc"``` or ```"desc"``` to specify the sort order.
+Use a PHP associative array with the field name as its key and `"asc"` or `"desc"` as its value.
 
-#### Special note about the List Folder Endpoint
+#### Folder Listing Order
 
-For historical reasons, and to maintain compatibility
-with a variety of other cloud-based MFT and EFSS services, Folders will always be listed before Files
-when listing a Folder.  This applies regardless of the sorting parameters you provide.  These *will* be
-used, after the initial sort application of Folders before Files.
+Folder listings always place folders before files, regardless of the requested sort order. The sort parameters apply within each group. This preserves compatibility with the folder-first order used by other file-transfer and file-sharing services.
 
 ```php title="Sort Example"
 try {
@@ -288,8 +270,7 @@ single field.
 Each resource supports a unique set of valid filter fields, filter combinations, and combinations of
 filters and sort fields.
 
-The passed in argument value is a Php associative array that has a key of the resource field name to
-filter on and a passed in value to use in the filter comparison.
+Use a PHP associative array with the field name as its key and the comparison value as its value.
 
 #### Filter Types
 
@@ -533,23 +514,11 @@ If the specified language is not supported or the value is omitted, the API defa
 
 ## Errors
 
-The Files.com PHP SDK will return errors by raising exceptions. There are many exception classes defined in the Files SDK that correspond
-to specific errors.
+The PHP SDK throws exceptions when an operation fails. SDK exceptions originate within the SDK, such as parameter validation or connection failures. API exceptions represent errors returned by the Files.com API and are grouped by error type. The exception class identifies the kind of failure.
 
-The raised exceptions come from two categories:
+For an HTTP error, `getMessage()` includes the request method, HTTP status and, for an API error, its type. It omits the response body and request URL because they can contain credentials. Transport error messages replace the URL with `[redacted]`. Use `getError()`, `getTitle()` and the other getters below for the API's error details.
 
-1.  SDK Exceptions - errors that originate within the SDK
-2.  API Exceptions - errors that occur due to the response from the Files.com API.  These errors are grouped into common error types.
-
-There are several types of exceptions within each category.  Exception classes indicate different types of errors and are named in a
-fashion that describe the general premise of the originating error.  The message of an exception for an HTTP error
-response, from `getMessage()`, names the request's method and HTTP status, and for an API error its type; it never
-quotes the response body or the request URL, which can contain credentials.  The message of a transport error has
-the request URL replaced with `[redacted]`.  API exceptions provide the API's own error message and details through
-`getError()`, `getTitle()` and the other getters listed below.
-
-Use standard PHP exception handling to detect and deal with errors.  It is generally recommended to catch specific errors first, then
-catch the general `Files\Exception\FilesException` exception as a catch-all.
+Use standard PHP exception handling to respond to these errors. Catch the specific exception classes that need their own response first. You can then catch `Files\Exception\FilesException` to handle any remaining SDK or API exceptions.
 
 ```php title="Example Error Handling"
 try {
@@ -590,15 +559,14 @@ Exception
 | `ApiTooManyRedirectsException`| The API service redirected too many times |
 | `ApiTransferException`| The HTTP client failed to transfer the request |
 | `ConfigurationException`| Invalid SDK configuration parameters |
-| `EmptyPropertyException`| An required property was empty |
+| `EmptyPropertyException`| A required property was empty |
 | `InvalidParameterException`| A passed in parameter is invalid |
 | `MissingParameterException`| A method parameter is missing |
-| `NotImplementedException`| The called method has not be implemented by the SDK |
+| `NotImplementedException`| The called method has not been implemented by the SDK |
 
 #### API Errors
 
-API errors are errors returned by the Files.com API.  Each exception class inherits from an error group base class.
-The error group base class indicates a particular type of error.
+Each API exception class inherits from a base class for its error group. This lets you catch a specific error or handle the broader category through the group's base class.
 
 An HTTP error response with a status below 500 whose body is a Files.com error object raises the exception class its
 `type` names, or `ApiException` itself for a `type` the SDK does not recognize.  The getters `getType()`,
@@ -831,8 +799,7 @@ Exception
 
 ## Pagination
 
-Certain API operations return lists of objects. When the number of objects in the list is large,
-the API will paginate the results.
+Some API operations divide large lists of results into pages. The PHP SDK supports both iterating through those results and requesting individual pages.
 
 Each list method that pages through its results with a cursor has a page counterpart that fetches
 one page at a time: `Folder::listFor()` has `Folder::listForPage()`, `User::all()` has
@@ -1118,138 +1085,37 @@ raises `MissingParameterException`. A required boolean parameter now accepts `fa
 model object's own attribute, and a boolean parameter raises `InvalidParameterException` for an array or
 object.
 
-### Upgrading to Files.com PHP SDK 2.0? Learn about namespace changes for exception classes to comply with PSR-4 and PSR-12 standards.
+### Exception Namespaces
 
-In Version 2.0, the Files.com PHP SDK was updated to comply with both the
-[PSR-12](https://www.php-fig.org/psr/psr-12/) coding standard and the
-[PSR-4](https://www.php-fig.org/psr/psr-4/) autoloading standard. No new
-classes were added or any existing classes removed, but some were moved to
-comply with the PSR-4 standard. If a client of the sdk references the moved
-classes, the client code will need to be updated to reference the new location
-of these classes.
+Version 2.0 adopted the [PSR-12 coding standard](https://www.php-fig.org/psr/psr-12/) and [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/). That change did not add or remove classes, though some classes moved to new namespaces and source files. If your application references those classes, you need to update its imports or fully qualified class names.
 
-#### Exception Classes
+The main namespace changes were to exception classes. Base exceptions moved from `\Files` to `\Files\Exception`, and the error groups moved into corresponding subnamespaces, such as `\Files\NotFound` becoming `\Files\Exception\NotFound`.
 
-The affected classes were primarily Exception classes. Exceptions were moved
-into their own namespace (and source files).
+These examples show the namespace changes:
 
-The following table shows the classes that were changed for compliance
-
-###### Base Exceptions
-
-The Base exception were moved from the `\Files` namespace to the `\Files\Exception` namespace.
-
-Examples of Base Exceptions Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
+| Before 2.0 | 2.0 and Later |
+| --- | --- |
 | `\Files\ApiException` | `Files\Exception\ApiException`  |
 | `\Files\FilesException` | `Files\Exception\FilesException`  |
 | `\Files\ConfigurationException` | `Files\Exception\ConfigurationException`  |
-
-##### BadRequest Exceptions
-
-The BadRequest group of exceptions were moved from the `\Files\BadRequest`
-namespace to the `\Files\Exception\BadRequest` namespace.
-
-Example of BadRequest Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\BadRequest\AgentUpgradeRequiredException` | `Files\Exception\BadRequest\AgentUpgradeRequiredException`  |
-
-##### NotAuthenticated Exceptions
-
-The NotAuthenticated group of exceptions were moved from the
-`\Files\NotAuthenticated` namespace to the `\Files\Exception\NotAuthenticated`
-namespace.
-
-Example of NotAuthenticated Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\NotAuthenticated\AdditionalAuthenticationRequiredException` | `Files\Exception\NotAuthenticated\AdditionalAuthenticationRequiredException`  |
-
-##### NotAuthorized Exceptions
-
-The NotAuthorized group of exceptions were moved from the `\Files\NotAuthorized`
-namespace to the `\Files\Exception\NotAuthorized` namespace.
-
-Example of NotAuthorized Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\NotAuthorized\ApiKeyIsDisabledException` | `Files\Exception\NotAuthorized\ApiKeyIsDisabledException`  |
-
-##### NotFound Exceptions
-
-The NotFound group of exceptions were moved from the `\Files\NotFound` namespace to the `\Files\Exception\NotFound` namespace.
-
-Example of NotFound Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\NotFound\ApiKeyNotFoundException` | `Files\Exception\NotFound\ApiKeyNotFoundException`  |
-
-##### ProcessingFailure Exceptions
-
-The ProcessingFailure group of exceptions were moved from the
-`\Files\ProcessingFailure` namespace to the `\Files\Exception\ProcessingFailure`
-namespace.
-
-Example of ProcessingFailure Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\ProcessingFailure\AlreadyCompletedException` | `Files\Exception\ProcessingFailure\AlreadyCompletedException`  |
-
-##### RateLimited Exceptions
-
-The ProcessingFailure group of exceptions were moved from the
-`\Files\RateLimited` namespace to the `\Files\Exception\RateLimited` namespace.
-
-Example of RateLimited Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\RateLimited\DuplicateShareRecipientException` | `Files\Exception\RateLimited\DuplicateShareRecipientException`  |
-
-##### ServiceUnavailable Exceptions
-
-The ServiceUnavailable group of exceptions were moved from the
-`\Files\ServiceUnavailable` namespace to the
-`\Files\Exception\ServiceUnavailable` namespace.
-
-Example of ServiceUnavailable Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\ServiceUnavailable\AgentUnavailableException` | `Files\Exception\ServiceUnavailable\AgentUnavailableException`  |
-
-##### SiteConfiguration Exceptions
-
-The SiteConfiguration group of exceptions were moved from the
-`\Files\SiteConfiguration` namespace to the `\Files\Exception\SiteConfiguration`
-namespace.
-
-Example of SiteConfiguration Classes moved.
-
-| SDK < 2.0 Class Location   | SDK >= 2.0 Class Location |
-|------------------------------|------------------|
 | `\Files\SiteConfiguration\AccountAlreadyExistsException` | `Files\Exception\SiteConfiguration\AccountAlreadyExistsException`  |
 
 ## Upload Completion
 
-The upload helpers (`File::uploadFile`, `File::uploadData`, the `uploadTo...` helpers, adaptive transfers and
-`files://` write streams) return only once Files.com has completed the upload. For a remote server mount or a
-Files.com Agent, Files.com can finish an upload in the background after its last part. The helper then asks again each
-second until the upload is complete or has failed. A `progress` callback gets one more report for each answer: the last
-part's report with `part_bytes` 0, `finalizing` set to true and `finalization_progress`, Files.com's percentage or null
-when it gave none. Byte counts do not change while it waits, and a report at 100 does not mean the upload is complete.
+The upload helpers, including `File::uploadFile`, `File::uploadData`, the `uploadTo...` helpers, adaptive transfers and `files://` write streams, return only after Files.com has completed the upload.
 
-Stopping the wait (a callback that throws, or cancelling a transfer job) does not stop Files.com, which may still
-complete the upload. Neither does a wait that ends because Files.com's answer could not be used or the requests for it
-kept failing; the SDK's errors for those cases say so. An error that Files.com answers with is the upload's outcome.
+For a remote server mount or Files.com Agent, finalization can continue in the background after the last part arrives. The helper checks the outcome every second until Files.com reports completion or failure.
+
+Each status response produces another `progress` report with the last part's byte counts, `part_bytes` set to 0 and `finalizing` set to `true`. The `finalization_progress` field contains the percentage reported by Files.com, or `null` if the response supplied none. Byte counts do not change while the helper waits, and even a percentage of 100 does not confirm completion. Wait for the helper's result before treating the upload as complete.
+
+Cancelling a transfer job or throwing from its callback stops the SDK's wait, though Files.com may still complete the upload. The same uncertainty applies if the SDK cannot use a status response or its requests keep failing; the resulting error identifies that the outcome is unknown. An error returned by Files.com itself, such as a finalization failure, is the upload's reported outcome.
 
 ## Adaptive Transfers (64-bit PHP)
 
@@ -1259,8 +1125,7 @@ justify, within the limits you set.
 
 Adaptive transfers need 64-bit PHP integers (`PHP_INT_SIZE` 8) and a native monotonic clock: PHP 7.3 or later (its
 `hrtime`), or, on older 64-bit PHP, the hrtime extension (PECL hrtime 0.6.0 or later, `HRTime\PerformanceCounter`).
-Anywhere else, asking for them throws a `ConfigurationException` before anything is read, sent or written; the helpers
-without the `transfer` option work as before. `\Files\Transfer\TransferJob::isSupported()` tells you which a PHP is.
+You can check whether the runtime supports adaptive transfers with `\Files\Transfer\TransferJob::isSupported()`. On an unsupported runtime, using the `transfer` option throws `ConfigurationException` before anything is read, sent or written. The ordinary helpers without that option remain available.
 Linux and macOS clocks stop while the computer sleeps; Windows' keeps counting.
 
 ```php
@@ -1296,35 +1161,31 @@ curl multi handle, or in the `GuzzleHttp\Handler\CurlMultiHandler` you set with 
 set there is used one request at a time (`statistics()['transport']` is then `serial`), and a job given `concurrency`,
 `initial_target` or Aggressive startup with such a handler is refused.
 
-Uploads: every part is acknowledged by exactly one ETag, retried with its exact bytes when it fails (never when its grant
-says `retry_parts` is false), and never sent again once acknowledged; the upload ends only after every part and every
-progress report, and completes only once Files.com has completed it (see Upload Completion). Where the API's first answer shows an ordinary multipart upload straight to Amazon S3, the SDK sizes
-the parts itself (8 MiB, larger when a file needs more than 10,000 parts); everywhere else the API sizes them. A stream
-without a known size is sent one part at a time.
+### Upload Parts
 
-Downloads: a download is bound to the file's version (a strong ETag, sent back as `If-Match`). A range that comes back
-with other bytes than its own (fewer, more, or another range) is never accepted: it is fetched again, within
-`max_retries`, and the download fails once those are spent. A changed file (another or a weak ETag, another total, a
-412, a newer `Last-Modified`, or storage's 409 whose whole JSON body, of at most 4 KiB, has the `type`
-`download_source_changed`) starts the download over from its first byte, once the requests it has in flight, a URL
-renewal included, have been cancelled and have settled, with a new download URL from the API and nothing kept of the file as it was, so versions never mix. Each
-restart is one of `max_retries`, counted for the whole download however far it got, so a file that keeps changing
-fails, and with `max_retries` 0 a change fails at once; a download to a stream that has been written to fails instead
-of writing the file again. A response from the web app and a failure that a retry cannot fix, such as any other 409,
-fail the download at once. Storage that does not serve
-version-bound ranges is downloaded whole, restarted from its first byte when interrupted. A response from the Files.com
-web app (`X-Files-Frontend-App`) fails the download before anything is written. A file is written to a staging file
-beside its destination, which replaces the destination only once every byte is verified; a stream is written in order,
-never twice.
+The SDK acknowledges an upload part only when storage returns exactly one ETag for it. A failed part is retried with the same bytes unless its grant sets `retry_parts` to `false`, and an acknowledged part is never sent again. The helper waits for every part and progress callback to finish and for Files.com to complete finalization before returning; see [Upload Completion](#upload-completion).
 
-Expiry: a signed URL due to expire within 15 seconds is renewed before it is sent, and one that storage refuses with
-a 403 once it has expired, or with a 400 or 403 that says it has expired whatever expiry it states, is renewed and
-sent again as one of its retries, at most three times for each part or range (an upload's part only when its grant
-allows retries). Storage says so with S3's `Request has expired`, `<Code>ExpiredToken</Code>` (Amazon and Google) or
-Azure's `Signature not valid in the specified time frame`, found without regard to case in the first 4 KiB of its
-body, or with a Files.com JSON error of at most 4 KiB whose `type` is `download_request_expired` or
-`upload_request_expired`; a body that begins as JSON (`{`, `[` or `"`) is judged by that `type` alone, never by text
-inside it. Any other 403 fails the transfer.
+For an ordinary multipart upload directly to Amazon S3, the SDK chooses 8 MiB parts, increasing the size if the file would need more than 10,000 parts. Elsewhere, the API supplies the sizes. A stream with no known size is sent one part at a time.
+
+### Download Versions and Destinations
+
+For storage that supports version-bound ranges, the SDK sends the file's strong ETag in `If-Match` so that every range belongs to the same version. A response containing fewer bytes, more bytes or a different range is rejected and retried within `max_retries`. If those retries are exhausted, the download fails.
+
+A detected source change requires the download to start again from its first byte. The SDK treats a different or weak ETag, a changed total size, HTTP 412, a newer `Last-Modified`, or a storage HTTP 409 response with a complete JSON body of at most 4 KiB and `type` `download_source_changed` as evidence of a source change.
+
+Before restarting, the SDK cancels all requests in flight, including URL renewal, and waits for them to settle. It then obtains a fresh download URL and discards the previous version's bytes and metadata so that versions cannot mix. Each restart counts against the whole download's `max_retries`, regardless of how far it progressed. A source change with `max_retries` set to 0 fails immediately. A stream that has already received bytes also fails instead of restarting, because it cannot take back the bytes already delivered.
+
+Other HTTP 409 responses and other permanent failures end the download immediately. Responses from the Files.com web app (`X-Files-Frontend-App`) fail before writing any bytes. Storage without version-bound ranges is downloaded in one response, restarting from byte zero after interruption.
+
+A local download is written to a staging file beside the destination. The SDK replaces the destination only after every byte has been verified, so a failed attempt leaves the previous destination unchanged. A stream receives bytes in order and never receives the same byte twice.
+
+### Expired Transfer URLs
+
+The SDK renews a signed URL before sending it if it expires within 15 seconds. It also renews after storage returns HTTP 403 for a URL past its expiration, or HTTP 400 or 403 with a recognized expiry response regardless of its stated expiration.
+
+Recognized responses include S3's `Request has expired`, Amazon or Google's `<Code>ExpiredToken</Code>`, and Azure's `Signature not valid in the specified time frame`, matched without regard to case in the first 4 KiB. A complete Files.com JSON error of at most 4 KiB also qualifies when its `type` is `download_request_expired` or `upload_request_expired`. A body beginning with `{`, `[` or `"` is evaluated only as JSON by that type, never by text inside it.
+
+Resending after an expiry refusal counts as a retry, with at most three renewals per part or range. An upload part is renewed only when its grant permits retries. Other HTTP 403 responses fail the transfer without renewal.
 
 `wait()` throws the first failure, or the first exception a callback throws, as it was, after stopping everything in
 flight; `cancel()` makes it throw a `TransferCancelledException`. `pause()`, from a callback or between waits, stops the
@@ -1334,38 +1195,33 @@ another process or after a crash.
 
 These defaults are starting choices of this SDK, not measured performance.
 
-## Expired transfer URLs without adaptive transfers
+## Expired Transfer URLs Without Adaptive Transfers
 
-The upload and download helpers without the `transfer` option (`uploadFile`, `uploadData` and the `uploadTo...`
-helpers, `downloadToStream`, `partialDownloadToFile`, `resumeDownloadToFile` and `downloadToFile`) and `files://` handles
-treat storage's word that a signed URL has expired, as described above, the same way, on every PHP and Guzzle they
-support and with any handler set through `Files::setHandler`. The URL is renewed by the file's path, with the request
-context the call (or the handle) began with, and the same part is sent again with its same bytes, by the upload's `ref`
-and the part's number, or the same range is asked for again: at most three renewals for each part, download or range,
-each one of the `Files::$maxNetworkRetries` retries that its connection retries, and `downloadToFile`'s retries, also
-take. Nothing is renewed when no retry is left, for `downloadToFile` with `$enableRetry` false, or for a part whose grant
-says `retry_parts` is false; a renewed grant that changes the part (its `ref`, number, size, method, headers, parameters
-or send instructions) or says `retry_parts` is false fails the upload before the part is sent again, and a renewed URL
-that has already expired by its own query is not sent. A `files://` read must find the file of the size it opened, and
-of its version once it has one. Nothing of a refusal that says the URL expired reaches a download's destination, renewed
-or not; another refusal's body reaches it as before. Only the first 4 KiB and a byte more of a refusal are held in
-memory, and bytes a handler writes before giving the response's status (to `on_headers`) wait in a temporary stream that
-spills to disk past 1 MiB. A Files.com JSON refusal counts only when all of it arrived, every byte its `Content-Length`
-gave; storage's text counts in whatever part of it arrived. Once `downloadToFile` has spent its three renewals, it does
-not retry that refusal as it retries other failures, and it resumes only after bytes it wrote itself: until a response's
-body has reached the destination, a retry starts again from the first byte, whatever the file held before. A stream resource given as a download's destination stays open,
-yours to close, whatever handler sends the download. A URL alone, as `Api::sendFile` or `getDownloadUrl` gives it, has no
-path to renew it by.
+Ordinary transfers use the same recognized expiry responses as [adaptive transfers](#expired-transfer-urls). This applies to `uploadFile`, `uploadData`, the `uploadTo...` helpers, `downloadToStream`, `partialDownloadToFile`, `resumeDownloadToFile`, `downloadToFile` and `files://` handles, across supported PHP and Guzzle versions and handlers configured with `Files::setHandler`.
 
-## Native file and directory handles
+The SDK renews a URL using the file's path and the request context captured when the call or handle began. An upload then resends the same part number and bytes under the same `ref`, while a download requests the same range. Each part, download or range can be renewed at most three times. Those renewals count against `Files::$maxNetworkRetries` along with connection retries and the retries performed by `downloadToFile`.
+
+The SDK does not renew a URL when no retry remains, when `downloadToFile` has `$enableRetry` set to `false`, or when an upload part's grant sets `retry_parts` to `false`. If a renewed grant changes the part's `ref`, number, size, method, headers, parameters or send instructions, or withdraws retry permission, the upload fails before the part is sent again. A replacement URL that has already expired according to its query is not sent.
+
+A `files://` read handle also verifies that the file still has the size recorded when the handle was opened and, once known, the same version.
+
+Bytes from a response identified as expired never reach the download destination, whether or not renewal succeeds. Other refusal bodies retain their ordinary behavior. The SDK holds at most 4 KiB plus one byte of a refusal in memory. Bytes a handler writes before reporting the status to `on_headers` are held in a temporary stream, which spills to disk above 1 MiB.
+
+A Files.com JSON expiry error qualifies only if the entire body arrives, including every byte declared by `Content-Length`. Recognized storage text can qualify from the portion received.
+
+After three renewals, `downloadToFile` fails that expiry refusal rather than retrying it as another failure. It resumes only from bytes written by the current call. Until a response body reaches the destination, a retry starts at byte zero, regardless of the file's previous contents.
+
+A caller-supplied destination stream stays open for you to close, with any handler. `Api::sendFile` and `getDownloadUrl` return URLs alone; they have no file path from which to renew them.
+
+## Native File and Directory Handles
 
 Use PHP file and SPL interfaces through the `files://` stream wrapper. See [native files](native-files.md) and [native directories](native-directories.md) for registration, supported operations and limitations.
 
-## API region routing
+## API Region Routing
 
 See [API region routing](docs/RegionRouting.md) for automatic region continuation and its policy override.
 
-## Native PHP API reference
+## Native PHP API Reference
 
 The generated classes include PHPDoc for model properties, accessors and API
 operations, including request parameters and return types. IDEs can read these
@@ -1394,7 +1250,7 @@ set `PHPDOC_BIN` to an absolute tool path outside `generated/php` and run
 `bundle exec ruby files-sdk-generator.rb --target php --build-args=--docs`.
 Regeneration replaces the generated SDK, including locally installed tools.
 
-### Modification dates during downloads
+## Modification Dates During Downloads
 
 `Files::$checkDownloadModificationTime` defaults to `true`. A transfer job snapshots the global setting and can override it; a download's local option wins over the job default:
 
@@ -1409,4 +1265,14 @@ For ordinary downloads, use `File::downloadToFile($remote, $local, true, ['check
 
 Disabling this option suppresses automatic date preconditions and newer-date checks. Source changes detectable only by timestamps can then go undetected; strong ETag/version, size, byte and HTTP error checks remain enabled.
 
-When storage supplies a valid `Last-Modified` HTTP date, downloads keep that first date and send it as `If-Unmodified-Since` on subsequent requests, retries and signed URL renewals when no stronger version protection applies. A `412` response, or a successful response with a newer valid date, stops that attempt before its body is used. Missing or invalid dates remain compatible. This check has one-second precision: it cannot detect preserved timestamps, same-second edits or changes during one response, and it does not establish a strong version, enable parallel downloads or authorize persistent resume. Files dated in the future can be refused even when unchanged; correct the source machine's clock and file modification time before retrying. Adaptive downloads start over from the first byte when the source changes, within the job's `max_retries` (see Adaptive Transfers), and leave the destination file unchanged unless a complete download of one version replaces it; a source that keeps changing fails. The ordinary `downloadToFile` helper keeps the same date while continuing after an interrupted response; it fails on a source change and can leave a partial file. Retry the complete download after the source is stable. Stream downloads do not replay bytes already delivered. The `files://` stream wrapper retains its date baseline across the open read handle's ranges and URL renewals. `resumeDownloadToFile` invoked separately has no date from the earlier call and cannot validate those retained bytes by modification time; a returned download URL alone sends no content request.
+When storage supplies a valid `Last-Modified` HTTP date, the SDK retains that first date for the download. Subsequent requests, retries and signed URL renewals send it as `If-Unmodified-Since` unless stronger version protection applies. An HTTP 412 response, or a successful response with a newer valid date, stops the attempt before its body is used. A missing or invalid date does not by itself fail the download.
+
+Because HTTP dates have one-second precision, this check cannot detect preserved timestamps, same-second edits or changes during a single response. It does not establish a strong version of the file, enable parallel downloads or provide the validation needed for persistent resume.
+
+A file with a future modification time can be refused even if it has not changed. If that happens, correct the source machine's clock and the file's modification time before retrying.
+
+An adaptive download restarts from its first byte when the source changes, within the job's `max_retries`; see [Adaptive Transfers](#adaptive-transfers-64-bit-php). The destination file remains unchanged until a complete download of one version replaces it. If the source continues changing until that retry budget is exhausted, the download fails.
+
+The ordinary `downloadToFile` helper retains the same date while continuing an interrupted response. If it detects a source change, it fails and can leave a partial destination file. Once the source is stable, retry the complete download. Stream downloads do not replay bytes that have already been delivered.
+
+A `files://` read handle retains its date baseline across ranges and URL renewals. A separately invoked `resumeDownloadToFile` has no date from the earlier call, so it cannot use modification time to validate bytes retained from that call. Returning only a download URL does not send a content request.

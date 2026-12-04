@@ -124,8 +124,7 @@ try {
 
   # A session_id given either way is used before an api_key given with it, and an api_key given either way instead of
   # the session set with setSessionId(); without either, that session is used before the API key set with setApiKey().
-  # One that PHP reads as false (null, '', 0, '0', false) is ignored. A request given a session_id or api_key sends only
-  # that credential, and no X-FilesAPI-Auth or X-FilesAPI-Key header of its 'headers' option, in any letter case.
+  # One that PHP reads as false (null, '', 0, '0', false) is ignored.
 } catch (\Files\Exception\NotAuthenticatedException $e) {
   echo 'Authentication Error Occurred (' . get_class($e) . '): ', $e->getMessage(), "\n";
 } catch (\Files\Exception\FilesException $e) {
@@ -150,6 +149,9 @@ try {
 ## Configuration
 
 Global configuration is performed by setting properties directly on the `\Files\Files` class.
+
+Use the `headers` request option for integration metadata. Do not put API keys, passwords, or other
+credentials in it. Use the SDK's `api_key` or `session_id` settings for Files.com authentication.
 
 ### Configuration Options
 
@@ -1101,10 +1103,8 @@ session instead. A `session_id` option is still used before an `api_key` option,
 configured session is still used before the configured API key. An option that PHP reads as false, such
 as `null`, `''` or `'0'`, is ignored, as before.
 
-A request given a `session_id` or `api_key` option no longer also sends an `X-FilesAPI-Auth` or
-`X-FilesAPI-Key` header of its `headers` option, in any letter case. Without such an option, the `headers`
-option is sent as before. Creating a session still sends no API key of the SDK's own; given an `api_key`
-option, it no longer sends the configured session either.
+Creating a session still sends no API key of the SDK's own; given an `api_key` option, it no longer
+sends the configured session either.
 
 A `TransferJob`'s `api_key`, `session_id` and `workspace_id` options still replace the job's copy of those
 settings whenever they are given, `null` and `false` included. A job's `api_key` that PHP reads as true now

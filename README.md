@@ -667,6 +667,7 @@ Exception
 |`FilesAgentFailedAuthorizationException`|  `NotAuthorizedException` |
 |`FolderAdminOrBillingPermissionRequiredException`|  `NotAuthorizedException` |
 |`FolderAdminPermissionRequiredException`|  `NotAuthorizedException` |
+|`ForbiddenException`|  `NotAuthorizedException` |
 |`FullPermissionRequiredException`|  `NotAuthorizedException` |
 |`HistoryPermissionRequiredException`|  `NotAuthorizedException` |
 |`InAppAiAssistantUnavailableException`|  `NotAuthorizedException` |

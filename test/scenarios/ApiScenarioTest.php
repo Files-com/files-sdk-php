@@ -10,7 +10,7 @@ require_once __DIR__ . '/ScenarioRun.php';
 
 /**
  * Generated from verification/scenarios/api.json (SHA-256 5d9b8eff0ef0724a68a458db77dc85784bb7d24436f104b98c2a2fe67086bbe0), the Files.com API scenarios
- * every client shares, bound to swagger_doc-production.json (SHA-256 ff455a5e25744e2f700741a829dca0cfe706edfc35afc50339c9847d71504bc2). Each test runs
+ * every client shares, bound to swagger_doc-production.json (SHA-256 4560ec4606d7f61542fd092561de5a79b3d67b05c6d06e9dd523121d81ec5e37). Each test runs
  * one scenario's API operations and client actions through this SDK against the simulator api-scenarios.sh starts, in
  * a folder of its own (ScenarioRun). Steps only a Files.com site can answer are left out; a step this binding does not
  * carry out is named, and its test ends incomplete.
@@ -18,7 +18,7 @@ require_once __DIR__ . '/ScenarioRun.php';
 class ApiScenarioTest extends TestCase
 {
     const DEFINITION_SHA256 = '5d9b8eff0ef0724a68a458db77dc85784bb7d24436f104b98c2a2fe67086bbe0';
-    const SCHEMA_SHA256 = 'ff455a5e25744e2f700741a829dca0cfe706edfc35afc50339c9847d71504bc2';
+    const SCHEMA_SHA256 = '4560ec4606d7f61542fd092561de5a79b3d67b05c6d06e9dd523121d81ec5e37';
 
     /**
      * Each scenario's case, by test method: its scenario, its number of steps, the steps only a site answers, the steps

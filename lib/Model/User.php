@@ -109,7 +109,7 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $password User password.
  * @property string|null $password_confirmation Optional, but if provided, we will ensure that it matches the value sent in `password`.
  * @property bool|null $announcements_read Signifies that the user has read all the announcements in the UI.
- * @property bool|null $clear_2fa If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all other cases.
+ * @property bool|null $clear_2fa If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request requires re-authentication.
  * @property bool|null $convert_to_partner_user Required when assigning a Partner to an existing non-Partner user. If true, convert the user by assigning the partner_id provided.
  * @package Files
  */
@@ -2155,7 +2155,7 @@ class User
         return $this->attributes['announcements_read'] = $value;
     }
     /**
-     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all other cases.
+     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request requires re-authentication.
      *
      * @return bool|null
      */
@@ -2165,7 +2165,7 @@ class User
     }
 
     /**
-     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all other cases.
+     * If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request requires re-authentication.
      *
      * @param bool|null $value
      * @return bool|null The assigned value.
@@ -2371,7 +2371,7 @@ class User
      *     - `workspace_admin` (bool, optional): Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions.
      *     - `username` (string, optional): User's username
      *     - `workspace_id` (int, optional): Workspace ID. Only Site Administrators can change this field. Values supplied by Workspace Administrators, Group Administrators, or other non-Site Administrators using `/user` are ignored.
-     *     - `clear_2fa` (bool, optional): If true when changing authentication_method from `password` to `sso`, remove all two-factor methods. Ignored in all other cases.
+     *     - `clear_2fa` (bool, optional): If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request requires re-authentication.
      *     - `convert_to_partner_user` (bool, optional): Required when assigning a Partner to an existing non-Partner user. If true, convert the user by assigning the partner_id provided.
      * @return \Files\Model\User
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.

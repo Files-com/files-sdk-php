@@ -63,7 +63,7 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $password Password for this bundle.
  * @property int|null $form_field_set_id Id of Form Field Set to use with this bundle
  * @property bool|null $create_snapshot If true, create a snapshot of this bundle's contents.
- * @property bool|null $finalize_snapshot If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+ * @property bool|null $finalize_snapshot Has no effect. A Share Link's snapshot is always finalized when the link is created.
  * @property mixed $watermark_attachment_file Preview watermark image applied to all bundle items.
  * @property bool|null $watermark_attachment_delete If true, will delete the file stored in watermark_attachment
  * @package Files
@@ -1190,7 +1190,7 @@ class Bundle
         return $this->attributes['create_snapshot'] = $value;
     }
     /**
-     * If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+     * Has no effect. A Share Link's snapshot is always finalized when the link is created.
      *
      * @return bool|null
      */
@@ -1200,7 +1200,7 @@ class Bundle
     }
 
     /**
-     * If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+     * Has no effect. A Share Link's snapshot is always finalized when the link is created.
      *
      * @param bool|null $value
      * @return bool|null The assigned value.
@@ -1318,7 +1318,7 @@ class Bundle
      *     - `description` (string, optional): Public description
      *     - `dont_separate_submissions_by_folder` (bool, optional): Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required.
      *     - `expires_at` (string, optional): Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply.
-     *     - `finalize_snapshot` (bool, optional): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+     *     - `finalize_snapshot` (bool, optional): Has no effect. A Share Link's snapshot is always finalized when the link is created.
      *     - `inbox_id` (int, optional): ID of the associated inbox, if available.
      *     - `max_uses` (int, optional): Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap.
      *     - `group_id` (int, optional): Owning group ID. If set, members of this group can view, edit, and share this Share Link.
@@ -1762,7 +1762,7 @@ class Bundle
      *     - `create_snapshot` (bool, optional): If true, create a snapshot of this bundle's contents.
      *     - `dont_separate_submissions_by_folder` (bool, optional): Do not create subfolders for files uploaded to this share. Upload-only Share Links with non-recursive folder access require this to be true. If omitted on create, the API sets it to true for those links. Note: there are subtle security pitfalls with allowing anonymous uploads from multiple users to live in the same folder. We strongly discourage use of this option unless absolutely required.
      *     - `expires_at` (string, optional): Explicit Bundle expiration date/time. If not set, the site-wide expiration setting may apply.
-     *     - `finalize_snapshot` (bool, optional): If true, finalize the snapshot of this bundle's contents. Note that `create_snapshot` must also be true.
+     *     - `finalize_snapshot` (bool, optional): Has no effect. A Share Link's snapshot is always finalized when the link is created.
      *     - `max_uses` (int, optional): Visitor limit configured for this Share Link. Null uses the Site-wide cap, if set. The configured limit cannot exceed the Site-wide cap.
      *     - `group_id` (int, optional): Owning group ID. If set, members of this group can view, edit, and share this Share Link.
      *     - `internal_name` (string, optional): Internal name for identifying this Share Link.

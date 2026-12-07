@@ -20,7 +20,8 @@
     "ext-json": "*",
     "ext-mbstring": "*",
     "ext-intl": "*",
-    "guzzlehttp/guzzle": "^6 || ^7"
+    "guzzlehttp/guzzle": "^6 || ^7",
+    "guzzlehttp/psr7": "^1.4 || ^2"
   },
   "autoload": {
     "psr-4": {

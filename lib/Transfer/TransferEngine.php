@@ -1155,7 +1155,7 @@ final class TransferEngine
         };
 
         try {
-            $stack = Api::requestStack($this->handler, (string) $this->config['base_url'], $method);
+            $stack = Api::requestStack($this->handler, (string) $this->config['base_url'], $method, false, $kind === 'api');
             if ($kind === 'api') {
                 $stack->after('allow_redirects', $this->answeredHops($id), 'files_answered_hops');
             }

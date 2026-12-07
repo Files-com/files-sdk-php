@@ -24,7 +24,7 @@ function middlewareRemoveHeader($header)
  */
 class Api
 {
-    const VERSION = "2.0.792";
+    const VERSION = "2.0.793";
 
     const REPEATED_CURSOR_MESSAGE = 'The list returned a cursor it already returned, so following it would repeat pages.';
 
@@ -43,12 +43,14 @@ class Api
         return $scheme . '://' . strtolower($parts['host']) . ':' . $port;
     }
 
-    private static function redirectAuthMiddleware($baseUrl, $operation = null, $observeRequest = true)
+    // $apiRequest says that the request is one to the API, as a request with an $operation always is.
+    private static function redirectAuthMiddleware($baseUrl, $operation = null, $observeRequest = true, $apiRequest = false)
     {
         $baseOrigin = self::urlOrigin($baseUrl);
-        return function ($handler) use ($baseOrigin, $operation, $observeRequest) {
+        $apiRequest = $apiRequest || $operation !== null;
+        return function ($handler) use ($baseOrigin, $operation, $observeRequest, $apiRequest) {
             $authHeadersStripped = false;
-            return function ($request, $options) use ($handler, $baseOrigin, $operation, $observeRequest, &$authHeadersStripped) {
+            return function ($request, $options) use ($handler, $baseOrigin, $operation, $observeRequest, $apiRequest, &$authHeadersStripped) {
                 $origin = $operation ? $operation->origin : $baseOrigin;
                 if ($authHeadersStripped || ($operation && $operation->crossedOrigin) || self::urlOrigin((string) $request->getUri()) !== $origin) {
                     $authHeadersStripped = true;
@@ -76,16 +78,54 @@ class Api
                         self::restoreApiBody($operation, $request);
                     }
                     $operation->request = $request;
-                    return $handler($request, $options)->then(function ($response) {
-                        // Enter before Guzzle constructs an error, so classification and the final error see the same bytes.
-                        return $response->getStatusCode() !== 403 || $response->getBody()->isSeekable()
-                            ? $response
-                            : $response->withBody(new CachingStream($response->getBody()));
-                    });
                 }
-                return $handler($request, $options);
+                if (!$apiRequest) {
+                    return $handler($request, $options);
+                }
+                return $handler($request, $options)->then(function ($response) use ($request, $options, $origin, $operation, $observeRequest) {
+                    // An API request's body, which can hold a password, is never sent to another origin than the API's.
+                    // A redirect that would send it there again, as a 307 or 308 does, is not followed: the request
+                    // fails with the redirect's status.
+                    if (self::redirectsBodyElsewhere($request, $response, $options, $origin)) {
+                        throw new \GuzzleHttp\Exception\BadResponseException(
+                            'A redirect to another origin would send the request body again.',
+                            $request,
+                            $response
+                        );
+                    }
+                    // Enter before Guzzle constructs an error, so classification and the final error see the same bytes.
+                    return !$operation || !$observeRequest || $response->getStatusCode() !== 403 || $response->getBody()->isSeekable()
+                        ? $response
+                        : $response->withBody(new CachingStream($response->getBody()));
+                });
             };
         };
+    }
+
+    // Whether $response, the answer to $request, is a redirect that Guzzle's redirect middleware would follow by sending
+    // $request's body again to another origin than $origin: redirects are on (allowed, with a limit other than 0), and it
+    // keeps the method (303, and 301 or 302 unless strict, do not) while the body is not empty.
+    private static function redirectsBodyElsewhere($request, $response, $options, $origin)
+    {
+        $redirects = isset($options['allow_redirects']) ? $options['allow_redirects'] : false;
+        $status = $response->getStatusCode();
+        if (
+            empty($redirects) || (is_array($redirects) && array_key_exists('max', $redirects) && empty($redirects['max']))
+            || $status < 300 || $status > 399 || !$response->hasHeader('Location')
+        ) {
+            return false;
+        }
+        $strict = is_array($redirects) && !empty($redirects['strict']);
+        if ($status === 303 || ($status <= 302 && !$strict) || $request->getBody()->getSize() === 0) {
+            return false;
+        }
+        try {
+            $location = \GuzzleHttp\Psr7\UriResolver::resolve($request->getUri(), new Uri($response->getHeaderLine('Location')));
+        } catch (\InvalidArgumentException $error) {
+            // Guzzle fails such a Location itself.
+            return false;
+        }
+        return self::urlOrigin((string) $location) !== $origin;
     }
 
     private static function regionDestination($host)
@@ -266,15 +306,16 @@ class Api
     }
 
     // A new handler stack for one request, and its redirects, through $handler: Files.com credentials stripped once a
-    // redirect leaves $baseUrl's origin, a retry of a request that cannot connect when $retryConnectErrors, and no
-    // Content-Length on a GET. Each request gets its own stack, so the stripping one redirect chain starts never reaches
-    // another request, even when they share $handler, as a transfer job's requests share its curl multi handle.
-    public static function requestStack($handler, $baseUrl, $verb, $retryConnectErrors = false)
+    // redirect leaves $baseUrl's origin, for an $apiRequest no redirect that sends its body to another origin, a retry of
+    // a request that cannot connect when $retryConnectErrors, and no Content-Length on a GET. Each request gets its own
+    // stack, so the stripping one redirect chain starts never reaches another request, even when they share $handler, as
+    // a transfer job's requests share its curl multi handle.
+    public static function requestStack($handler, $baseUrl, $verb, $retryConnectErrors = false, $apiRequest = false)
     {
         $handlerStack = HandlerStack::create($handler);
         $handlerStack->after(
             'allow_redirects',
-            self::redirectAuthMiddleware($baseUrl),
+            self::redirectAuthMiddleware($baseUrl, null, true, $apiRequest),
             'files_auth_redirects'
         );
         if ($retryConnectErrors) {

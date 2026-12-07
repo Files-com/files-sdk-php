@@ -935,6 +935,34 @@ class ApiTest extends TestCase
         Files::setWorkspaceId(null);
     }
 
+    // A 307 would send the request again, its body and the password in it included, to whatever origin it names.
+    public function testRedirectToAnotherOriginDoesNotSendTheRequestBody()
+    {
+        Files::setBaseUrl('https://app.files.com');
+        Files::setApiKey('test-key');
+
+        $history = [];
+        $mock = new MockHandler([
+            new Response(307, ['Location' => 'https://storage.example.test/sessions']),
+            new Response(200, ['Content-Type' => 'application/json'], '{}')
+        ]);
+        $handler = function ($request, $options) use (&$history, $mock) {
+            $history[] = ['request' => $request, 'options' => $options];
+            return $mock($request, $options);
+        };
+        Files::setHandler($handler);
+
+        try {
+            Api::sendRequest('/sessions', 'POST', ['username' => 'bob', 'password' => 'secret']);
+            $this->fail('The redirect was followed.');
+        } catch (ApiBadResponseException $error) {
+            $this->assertSame(307, $error->getCode());
+        }
+
+        $this->assertCount(1, $history, 'The request was sent once, to the API origin only.');
+        $this->assertSame('app.files.com', $history[0]['request']->getUri()->getHost());
+    }
+
     public function testSameOriginRedirectKeepsFilesAuthHeaders()
     {
         Files::setBaseUrl('https://app.files.com');

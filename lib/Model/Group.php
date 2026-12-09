@@ -13,9 +13,9 @@ require_once __DIR__ . '/../Files.php';
  * @property int|null $id Group ID
  * @property string|null $name Group name
  * @property string|null $allowed_ips A list of allowed IPs if applicable. Newline delimited
- * @property string|null $admin_ids Comma-delimited list of user IDs who are group administrators (separated by commas)
+ * @property string|null $admin_ids Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`.
  * @property string|null $notes Notes about this group
- * @property string|null $user_ids Comma-delimited list of user IDs who belong to this group (separated by commas)
+ * @property string|null $user_ids Comma-delimited list of user IDs who belong to this group, including all Group Admins.
  * @property string|null $usernames Comma-delimited list of usernames who belong to this group (separated by commas)
  * @property int|null $ai_assistant_personality_id AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
  * @property bool|null $ftp_permission If true, users in this group can use FTP to login. This will override a false value of `ftp_permission` on the user level.
@@ -163,7 +163,7 @@ class Group
         return $this->attributes['allowed_ips'] = $value;
     }
     /**
-     * Comma-delimited list of user IDs who are group administrators (separated by commas)
+     * Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`.
      *
      * @return string|null
      */
@@ -173,7 +173,7 @@ class Group
     }
 
     /**
-     * Comma-delimited list of user IDs who are group administrators (separated by commas)
+     * Comma-delimited list of Group Admin user IDs. These users are also group members and are included in `user_ids`.
      *
      * @param string|null $value
      * @return string|null The assigned value.
@@ -203,7 +203,7 @@ class Group
         return $this->attributes['notes'] = $value;
     }
     /**
-     * Comma-delimited list of user IDs who belong to this group (separated by commas)
+     * Comma-delimited list of user IDs who belong to this group, including all Group Admins.
      *
      * @return string|null
      */
@@ -213,7 +213,7 @@ class Group
     }
 
     /**
-     * Comma-delimited list of user IDs who belong to this group (separated by commas)
+     * Comma-delimited list of user IDs who belong to this group, including all Group Admins.
      *
      * @param string|null $value
      * @return string|null The assigned value.
@@ -475,8 +475,8 @@ class Group
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): Group ID.
      *     - `notes` (string, optional): Group notes.
-     *     - `user_ids` (string, optional): A list of user ids. If sent as a string, should be comma-delimited.
-     *     - `admin_ids` (string, optional): A list of group admin user ids. If sent as a string, should be comma-delimited.
+     *     - `user_ids` (string, optional): A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If sent as a string, use a comma-delimited list.
+     *     - `admin_ids` (string, optional): A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if omitted from `user_ids`. If sent as a string, use a comma-delimited list.
      *     - `ai_assistant_personality_id` (int, optional): AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
      *     - `ftp_permission` (bool, optional): If true, users in this group can use FTP to login.  This will override a false value of `ftp_permission` on the user level.
      *     - `sftp_permission` (bool, optional): If true, users in this group can use SFTP to login.  This will override a false value of `sftp_permission` on the user level.
@@ -780,8 +780,8 @@ class Group
      *
      * @param array $params Request parameters.
      *     - `notes` (string, optional): Group notes.
-     *     - `user_ids` (string, optional): A list of user ids. If sent as a string, should be comma-delimited.
-     *     - `admin_ids` (string, optional): A list of group admin user ids. If sent as a string, should be comma-delimited.
+     *     - `user_ids` (string, optional): A list of group member user IDs. Users listed in `admin_ids` are also members, even if omitted from this list. If sent as a string, use a comma-delimited list.
+     *     - `admin_ids` (string, optional): A list of Group Admin user IDs. Each listed user is also a group member and receives the group's access, even if omitted from `user_ids`. If sent as a string, use a comma-delimited list.
      *     - `ai_assistant_personality_id` (int, optional): AI Assistant Personality ID assigned to this Group, if any. Users in the Group inherit it unless a direct per-user or Partner assignment overrides it.
      *     - `ftp_permission` (bool, optional): If true, users in this group can use FTP to login.  This will override a false value of `ftp_permission` on the user level.
      *     - `sftp_permission` (bool, optional): If true, users in this group can use SFTP to login.  This will override a false value of `sftp_permission` on the user level.

@@ -24,7 +24,7 @@ function middlewareRemoveHeader($header)
  */
 class Api
 {
-    const VERSION = "2.0.795";
+    const VERSION = "2.0.796";
 
     const REPEATED_CURSOR_MESSAGE = 'The list returned a cursor it already returned, so following it would repeat pages.';
 
@@ -148,6 +148,14 @@ class Api
         }
     }
 
+    // Whether $target, a region destination, is files.com or one of its subdomains on the default HTTPS port.
+    private static function isFilesComOrigin($target)
+    {
+        $host = $target->getHost();
+        $subdomain = substr($host, -strlen('.files.com')) === '.files.com';
+        return $target->getPort() === null && ($host === 'files.com' || $subdomain);
+    }
+
     private static function regionHost($response)
     {
         if ($response->getStatusCode() !== 403 || !$response->getBody()->isSeekable()) {
@@ -224,8 +232,12 @@ class Api
         if ($operation->bodyPosition === null && $body->getSize() !== 0) {
             return $response;
         }
-        if (is_callable($operation->policy) && call_user_func($operation->policy, (string) $target, (string) $request->getUri()->withUserInfo('')->withPath('')->withQuery('')->withFragment('')) !== true) {
-            return $response;
+        if (!self::isFilesComOrigin($target)) {
+            $current = (string) $request->getUri()->withUserInfo('')->withPath('')->withQuery('')->withFragment('');
+            $policy = $operation->policy;
+            if (!is_callable($policy) || call_user_func($policy, (string) $target, $current) !== true) {
+                return $response;
+            }
         }
         $uri = $request->getUri()->withScheme('https')->withHost($target->getHost())->withPort($target->getPort());
         $request = $request->withUri($uri);

@@ -241,9 +241,11 @@ class Files
     }
 
     /**
-     * Set the default API region policy; a callback approves only by returning true.
+     * Set the default API region policy. A mismatch is followed to files.com and its subdomains on the default HTTPS
+     * port, and a callback approves any other HTTPS origin by returning true.
      *
-     * @param bool|callable $policy True follows, false refuses, or a callback receives target and current origins.
+     * @param bool|callable $policy True follows to Files.com hosts, false refuses, or a callback receives the target and
+     *     current origins of a host outside Files.com.
      * @return void
      * @throws \Files\Exception\ConfigurationException When the policy is neither boolean nor callable.
      */

@@ -53,7 +53,7 @@ class RegionRoutingTest extends TestCase
         }
     }
 
-    private function mismatch($host = 'region.example.test:8443', $headers = [])
+    private function mismatch($host = 'region.files.com', $headers = [])
     {
         return new Response(403, $headers, json_encode([
             'type' => 'not-authenticated/lockout-region-mismatch', 'http-code' => 403,
@@ -75,9 +75,9 @@ class RegionRoutingTest extends TestCase
     public function testPublicApiFollowsTypedAndLegacyFormsWithCapturedContext()
     {
         $this->configured(function () {
-            $header = ['x-files-host' => 'region.example.test:8443'];
+            $header = ['x-files-host' => 'region.files.com:443'];
             $forms = [
-                $this->mismatch('region.example.test:8443', ['X-Files-Host' => 'ignored.example.test']),
+                $this->mismatch('region.files.com', ['X-Files-Host' => 'ignored.files.com']),
                 new Response(403, $header, '{"type":"not-authenticated/lockout-region-mismatch","http-code":403}'),
                 $this->mismatch('', $header),
                 $this->mismatch(null, $header),
@@ -99,8 +99,8 @@ class RegionRoutingTest extends TestCase
                     $this->assertCount(2, $sent);
                     $first = $sent[0]['request'];
                     $second = $sent[1]['request'];
-                    $this->assertSame('region.example.test', $second->getUri()->getHost());
-                    $this->assertSame(8443, $second->getUri()->getPort());
+                    $this->assertSame('region.files.com', $second->getUri()->getHost());
+                    $this->assertNull($second->getUri()->getPort());
                     $this->assertSame($first->getMethod(), $second->getMethod());
                     $this->assertSame($first->getUri()->getPath(), $second->getUri()->getPath());
                     $this->assertSame($first->getUri()->getQuery(), $second->getUri()->getQuery());
@@ -149,7 +149,7 @@ class RegionRoutingTest extends TestCase
     public function testConnectionFailuresAndRegionMovesShareOneRetryBudget()
     {
         $this->configured(function () {
-            foreach ([new Response(200, [], '[]'), $this->mismatch('third.example.test')] as $final) {
+            foreach ([new Response(200, [], '[]'), $this->mismatch('third.files.com')] as $final) {
                 $sent = [];
                 $connect = new ConnectException('Cannot connect', new Request('GET', 'https://api.example.test'));
                 $mock = $this->record([$connect, $this->mismatch(), $connect, $final, new Response(200, [], '[]')], $sent);
@@ -157,11 +157,11 @@ class RegionRoutingTest extends TestCase
                     ApiKey::all();
                     $this->assertSame(200, $final->getStatusCode());
                 } catch (LockoutRegionMismatchException $error) {
-                    $this->assertSame('third.example.test', $error->getData()->host);
+                    $this->assertSame('third.files.com', $error->getData()->host);
                 }
                 $this->assertCount(4, $sent);
                 $this->assertCount(1, $mock);
-                $this->assertSame(['api.example.test', 'api.example.test', 'region.example.test', 'region.example.test'], array_map(function ($send) {
+                $this->assertSame(['api.example.test', 'api.example.test', 'region.files.com', 'region.files.com'], array_map(function ($send) {
                     return $send['request']->getUri()->getHost();
                 }, $sent));
             }
@@ -185,12 +185,12 @@ class RegionRoutingTest extends TestCase
     {
         $this->configured(function () {
             $sent = [];
-            $this->record([$this->mismatch(), $this->mismatch('api.example.test'), $this->mismatch(), $this->mismatch('api.example.test')], $sent);
+            $this->record([$this->mismatch(), $this->mismatch('app.files.com'), $this->mismatch(), $this->mismatch('app.files.com')], $sent);
             try {
                 ApiKey::all();
                 $this->fail('Expected the final mismatch');
             } catch (LockoutRegionMismatchException $error) {
-                $this->assertSame('api.example.test', $error->getData()->host);
+                $this->assertSame('app.files.com', $error->getData()->host);
             }
             $this->assertCount(4, $sent);
         });
@@ -204,25 +204,38 @@ class RegionRoutingTest extends TestCase
                 $observed[] = [$target, $current];
                 return false;
             };
-            foreach ([false, $callback] as $policy) {
+            $outsideFilesCom = ['region.example.test:8443', 'region.files.com:8443', 'evilfiles.com', 'files.com.example.test'];
+            foreach ([false, true, $callback] as $policy) {
                 Files::setRegionRelocation($policy);
-                $sent = [];
-                $this->record([$this->mismatch()], $sent);
-                try {
-                    ApiKey::all();
-                    $this->fail('Expected a refused mismatch');
-                } catch (LockoutRegionMismatchException $error) {
-                    $this->assertSame('region.example.test:8443', $error->getData()->host);
+                foreach ($outsideFilesCom as $host) {
+                    $sent = [];
+                    $this->record([$this->mismatch($host)], $sent);
+                    try {
+                        ApiKey::all();
+                        $this->fail('Expected a refused mismatch');
+                    } catch (LockoutRegionMismatchException $error) {
+                        $this->assertSame($host, $error->getData()->host);
+                    }
+                    $this->assertCount(1, $sent);
                 }
-                $this->assertCount(1, $sent);
             }
-            $this->assertSame([['https://region.example.test:8443', 'https://api.example.test']], $observed);
+            $this->assertSame(array_map(function ($host) {
+                return ['https://' . $host, 'https://api.example.test'];
+            }, $outsideFilesCom), $observed);
+            $observed = [];
             $sent = [];
             $this->record([$this->mismatch(), new Response(200, [], '[]')], $sent);
+            ApiKey::all([], ['region_relocation' => $callback]);
+            $this->assertSame([], $observed);
+            $this->assertSame('region.files.com', $sent[1]['request']->getUri()->getHost());
+            $sent = [];
+            $this->record([$this->mismatch('region.example.test:8443'), new Response(200, [], '[]')], $sent);
             ApiKey::all([], ['region_relocation' => function () {
                 return true;
             }]);
             $this->assertCount(2, $sent);
+            $this->assertSame('region.example.test', $sent[1]['request']->getUri()->getHost());
+            $this->assertSame(8443, $sent[1]['request']->getUri()->getPort());
         });
     }
 
@@ -231,20 +244,20 @@ class RegionRoutingTest extends TestCase
         $this->configured(function () {
             $answers = [];
             foreach (
-                ['http://region.example.test', 'https://user@region.example.test', 'region.example.test/path',
-                'region.example.test?x=1', 'region.example.test#fragment', "region.example.test\\evil", 'region.example.test other', false, 0, 17, ['host']] as $host
+                ['http://region.files.com', 'https://user@region.files.com', 'region.files.com/path',
+                'region.files.com?x=1', 'region.files.com#fragment', "region.files.com\\evil", 'region.files.com other', false, 0, 17, ['host']] as $host
             ) {
-                $answers[] = $this->mismatch($host, ['X-Files-Host' => 'fallback.example.test']);
+                $answers[] = $this->mismatch($host, ['X-Files-Host' => 'fallback.files.com']);
             }
             foreach ([false, 0, 'invalid-data', []] as $details) {
-                $answers[] = new Response(403, ['X-Files-Host' => 'fallback.example.test'], json_encode([
+                $answers[] = new Response(403, ['X-Files-Host' => 'fallback.files.com'], json_encode([
                     'type' => 'not-authenticated/lockout-region-mismatch', 'data' => $details,
                 ]));
             }
-            $answers[] = new Response(403, ['X-Files-Host' => 'region.example.test'], '{"type":"not-authenticated/invalid-credentials"}');
-            $answers[] = new Response(403, ['X-Files-Host' => 'region.example.test'], 'Permission denied');
-            $answers[] = new Response(403, ['X-Files-Host' => ['one.example.test', 'two.example.test']], 'You have connected to a URL with other settings');
-            $answers[] = new Response(401, ['X-Files-Host' => 'region.example.test'], '{"type":"not-authenticated/lockout-region-mismatch"}');
+            $answers[] = new Response(403, ['X-Files-Host' => 'region.files.com'], '{"type":"not-authenticated/invalid-credentials"}');
+            $answers[] = new Response(403, ['X-Files-Host' => 'region.files.com'], 'Permission denied');
+            $answers[] = new Response(403, ['X-Files-Host' => ['one.files.com', 'two.files.com']], 'You have connected to a URL with other settings');
+            $answers[] = new Response(401, ['X-Files-Host' => 'region.files.com'], '{"type":"not-authenticated/lockout-region-mismatch"}');
             foreach ($answers as $answer) {
                 $sent = [];
                 $this->record([$answer], $sent);
@@ -307,8 +320,8 @@ class RegionRoutingTest extends TestCase
             $this->record([new Response(302, ['Location' => '/api/rest/v1/actual?kept=yes']), $this->mismatch(),
                 new Response(302, ['Location' => '/api/rest/v1/done']), new Response(200, [], '[]')], $sent);
             ApiKey::all();
-            $this->assertSame('https://region.example.test:8443/api/rest/v1/actual?kept=yes', (string) $sent[2]['request']->getUri());
-            $this->assertSame('https://region.example.test:8443/api/rest/v1/done', (string) $sent[3]['request']->getUri());
+            $this->assertSame('https://region.files.com/api/rest/v1/actual?kept=yes', (string) $sent[2]['request']->getUri());
+            $this->assertSame('https://region.files.com/api/rest/v1/done', (string) $sent[3]['request']->getUri());
             $this->assertSame('configured-key', $sent[3]['request']->getHeaderLine('X-FilesAPI-Key'));
         });
     }

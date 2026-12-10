@@ -16,6 +16,7 @@ require_once __DIR__ . '/../Files.php';
  * @property string[]|null $outbound_ip_addresses Eligible public IP addresses for Remote Server outbound connections. Empty when this Custom Domain is not eligible for outbound selection.
  * @property string|null $domain Customer-owned domain name.
  * @property string|null $destination Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason.
+ * @property string[]|null $s3_cors_allowed_origins Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty list disables CORS.
  * @property string|null $dns_status Current DNS verification status.
  * @property int|null $ssl_certificate_id Current SSL certificate ID.
  * @property bool|null $brick_managed Is this domain's SSL certificate automatically managed and renewed by Files.com?
@@ -218,6 +219,26 @@ class CustomDomain
         return $this->attributes['destination'] = $value;
     }
     /**
+     * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty list disables CORS.
+     *
+     * @return string[]|null
+     */
+    public function getS3CorsAllowedOrigins()
+    {
+        return isset($this->attributes['s3_cors_allowed_origins']) ? $this->attributes['s3_cors_allowed_origins'] : null;
+    }
+
+    /**
+     * Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty list disables CORS.
+     *
+     * @param string[]|null $value
+     * @return string[]|null The assigned value.
+     */
+    public function setS3CorsAllowedOrigins($value)
+    {
+        return $this->attributes['s3_cors_allowed_origins'] = $value;
+    }
+    /**
      * Current DNS verification status.
      *
      * @return string|null
@@ -350,6 +371,7 @@ class CustomDomain
      *     - `available_to_all_workspaces` (bool, optional): Allow all workspaces to use this default-workspace Custom Domain.
      *     - `workspace_id` (int, optional): Workspace ID (0 for the default workspace).
      *     - `destination` (string, optional): Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. Allowed values: site_alias, public_hosting, s3_endpoint, unassigned, file_content.
+     *     - `s3_cors_allowed_origins` (string[], optional): Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty list disables CORS.
      *     - `folder_behavior_id` (int, optional): Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior.  Preserved as historical context when `destination` becomes `unassigned`.
      *     - `ssl_certificate_id` (int, optional): Current SSL certificate ID.
      *     - `domain` (string, optional): Customer-owned domain name.
@@ -384,6 +406,10 @@ class CustomDomain
 
         if (isset($params['destination']) && !is_string($params['destination'])) {
             throw new \Files\Exception\InvalidParameterException('$destination must be of type string; received ' . gettype(@$params['destination']));
+        }
+
+        if (isset($params['s3_cors_allowed_origins']) && !is_array($params['s3_cors_allowed_origins'])) {
+            throw new \Files\Exception\InvalidParameterException('$s3_cors_allowed_origins must be of type array; received ' . gettype(@$params['s3_cors_allowed_origins']));
         }
 
         if (isset($params['folder_behavior_id']) && !is_int($params['folder_behavior_id'])) {
@@ -587,6 +613,7 @@ class CustomDomain
      *     - `available_to_all_workspaces` (bool, optional): Allow all workspaces to use this default-workspace Custom Domain.
      *     - `workspace_id` (int, optional): Workspace ID (0 for the default workspace).
      *     - `destination` (string, optional): Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. Allowed values: site_alias, public_hosting, s3_endpoint, unassigned, file_content.
+     *     - `s3_cors_allowed_origins` (string[], optional): Exact HTTP or HTTPS origins allowed to make cross-origin S3 requests on this custom domain. Requires destination s3_endpoint. Include nondefault ports when needed. Wildcards and null origins are not supported. An unset or empty list disables CORS.
      *     - `folder_behavior_id` (int, optional): Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior.  Preserved as historical context when `destination` becomes `unassigned`.
      *     - `ssl_certificate_id` (int, optional): Current SSL certificate ID.
      *     - `domain` (string, required): Customer-owned domain name.
@@ -610,6 +637,10 @@ class CustomDomain
 
         if (isset($params['destination']) && !is_string($params['destination'])) {
             throw new \Files\Exception\InvalidParameterException('$destination must be of type string; received ' . gettype(@$params['destination']));
+        }
+
+        if (isset($params['s3_cors_allowed_origins']) && !is_array($params['s3_cors_allowed_origins'])) {
+            throw new \Files\Exception\InvalidParameterException('$s3_cors_allowed_origins must be of type array; received ' . gettype(@$params['s3_cors_allowed_origins']));
         }
 
         if (isset($params['folder_behavior_id']) && !is_int($params['folder_behavior_id'])) {

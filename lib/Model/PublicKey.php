@@ -18,6 +18,8 @@ require_once __DIR__ . '/../Files.php';
  * @property bool|null $expired Is this public key expired?
  * @property string|null $fingerprint Public key fingerprint (MD5)
  * @property string|null $fingerprint_sha256 Public key fingerprint (SHA256)
+ * @property string|null $key_type SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+ * @property int|null $key_size SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
  * @property string|null $status Only returned when generating keys. Can be invalid, not_generated, generating, complete
  * @property string|null $last_login_at Key's most recent login time via SFTP
  * @property string|null $generated_private_key Available for 60 minutes after key creation, only to the API key or login session that requested generation.
@@ -251,6 +253,46 @@ class PublicKey
     public function setFingerprintSha256($value)
     {
         return $this->attributes['fingerprint_sha256'] = $value;
+    }
+    /**
+     * SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+     *
+     * @return string|null
+     */
+    public function getKeyType()
+    {
+        return isset($this->attributes['key_type']) ? $this->attributes['key_type'] : null;
+    }
+
+    /**
+     * SSH public key type. Not available while a key is being generated or if the key cannot be parsed.
+     *
+     * @param string|null $value
+     * @return string|null The assigned value.
+     */
+    public function setKeyType($value)
+    {
+        return $this->attributes['key_type'] = $value;
+    }
+    /**
+     * SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
+     *
+     * @return int|null
+     */
+    public function getKeySize()
+    {
+        return isset($this->attributes['key_size']) ? $this->attributes['key_size'] : null;
+    }
+
+    /**
+     * SSH public key size in bits. Not available while a key is being generated or if the key cannot be parsed.
+     *
+     * @param int|null $value
+     * @return int|null The assigned value.
+     */
+    public function setKeySize($value)
+    {
+        return $this->attributes['key_size'] = $value;
     }
     /**
      * Only returned when generating keys. Can be invalid, not_generated, generating, complete

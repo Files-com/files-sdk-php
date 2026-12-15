@@ -8,6 +8,7 @@ use Files\Exception\EmptyPropertyException;
 use Files\Exception\InvalidParameterException;
 use Files\Exception\MissingParameterException;
 use Files\Files;
+use Files\Util\PathUtil;
 
 /**
  * Adaptive uploads and downloads: concurrent requests, sized by measured throughput, sharing one set of budgets and
@@ -183,6 +184,7 @@ final class TransferJob
             throw new MissingParameterException('Parameter missing: destinationPath');
         }
 
+        PathUtil::refuseWindowsDeviceName($destinationPath);
         list($apiOptions, $progress) = UploadTransfer::splitOptions($options, false);
         return $this->engine->add(new DownloadTransfer($remoteFilePath, DownloadTransfer::FILE, $destinationPath, $apiOptions, $progress));
     }

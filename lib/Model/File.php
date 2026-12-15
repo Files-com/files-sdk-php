@@ -616,6 +616,10 @@ class File
      */
     public static function downloadToStream($remoteFilePath, $destinationStream, $startOffset = null, $endOffset = null, $options = [])
     {
+        if (is_string($destinationStream)) {
+            \Files\Util\PathUtil::refuseWindowsDeviceName($destinationStream);
+        }
+
         return self::downloadAttempt($remoteFilePath, $destinationStream, $startOffset, $endOffset, new \Files\Util\ExpiryRenewal(true, new \Files\Util\DownloadDate(\Files\Files::downloadModificationTimeCheck($options))));
     }
 
@@ -686,6 +690,8 @@ class File
      */
     public static function resumeDownloadToFile($remoteFilePath, $destinationPath, $options = [])
     {
+        \Files\Util\PathUtil::refuseWindowsDeviceName($destinationPath);
+
         return self::resumeAttempt($remoteFilePath, $destinationPath, new \Files\Util\ExpiryRenewal(true, new \Files\Util\DownloadDate(\Files\Files::downloadModificationTimeCheck($options))));
     }
 
@@ -745,6 +751,8 @@ class File
      */
     public static function downloadToFile($remoteFilePath, $destinationPath, $enableRetry = true, $options = [])
     {
+        \Files\Util\PathUtil::refuseWindowsDeviceName($destinationPath);
+
         $hasLocalModificationCheck = is_array($options) && array_key_exists('check_download_modification_time', $options);
         $checkModificationTime = \Files\Files::downloadModificationTimeCheck($options);
         unset($options['check_download_modification_time']);

@@ -17,6 +17,8 @@ require_once __DIR__ . '/../Files.php';
  * @property int|null $partner_id Partner ID who owns this GPG Key, if applicable.
  * @property string|null $partner_name Name of the Partner who owns this GPG Key, if applicable.
  * @property int|null $user_id User ID who owns this GPG Key, if applicable.
+ * @property string|null $status Key generation status. Only returned for generated keys.
+ * @property string|null $status_message Key generation error message. Only returned for generated keys.
  * @property string|null $public_key_md5 MD5 hash of the GPG public key
  * @property string|null $private_key_md5 MD5 hash of the GPG private key.
  * @property string|null $generated_public_key GPG public key
@@ -29,6 +31,7 @@ require_once __DIR__ . '/../Files.php';
  * @property bool|null $generate_keypair If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
  * @property string|null $generate_full_name Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
  * @property string|null $generate_email Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+ * @property string|null $generate_key_type Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
  * @package Files
  */
 class GpgKey
@@ -242,6 +245,46 @@ class GpgKey
     public function setUserId($value)
     {
         return $this->attributes['user_id'] = $value;
+    }
+    /**
+     * Key generation status. Only returned for generated keys.
+     *
+     * @return string|null
+     */
+    public function getStatus()
+    {
+        return isset($this->attributes['status']) ? $this->attributes['status'] : null;
+    }
+
+    /**
+     * Key generation status. Only returned for generated keys.
+     *
+     * @param string|null $value
+     * @return string|null The assigned value.
+     */
+    public function setStatus($value)
+    {
+        return $this->attributes['status'] = $value;
+    }
+    /**
+     * Key generation error message. Only returned for generated keys.
+     *
+     * @return string|null
+     */
+    public function getStatusMessage()
+    {
+        return isset($this->attributes['status_message']) ? $this->attributes['status_message'] : null;
+    }
+
+    /**
+     * Key generation error message. Only returned for generated keys.
+     *
+     * @param string|null $value
+     * @return string|null The assigned value.
+     */
+    public function setStatusMessage($value)
+    {
+        return $this->attributes['status_message'] = $value;
     }
     /**
      * MD5 hash of the GPG public key
@@ -482,6 +525,26 @@ class GpgKey
     public function setGenerateEmail($value)
     {
         return $this->attributes['generate_email'] = $value;
+    }
+    /**
+     * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+     *
+     * @return string|null
+     */
+    public function getGenerateKeyType()
+    {
+        return isset($this->attributes['generate_key_type']) ? $this->attributes['generate_key_type'] : null;
+    }
+
+    /**
+     * Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+     *
+     * @param string|null $value
+     * @return string|null The assigned value.
+     */
+    public function setGenerateKeyType($value)
+    {
+        return $this->attributes['generate_key_type'] = $value;
     }
 
     // Saves the changes, then refreshes this object with the saved attributes, which it also returns as a separate
@@ -751,6 +814,7 @@ class GpgKey
      *     - `generate_keypair` (bool, optional): If true, generate a new GPG key pair. Can not be used with `public_key`/`private_key`
      *     - `generate_full_name` (string, optional): Full name of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
      *     - `generate_email` (string, optional): Email address of the key owner. Used for the generation of the key. Will be ignored if `generate_keypair` is false.
+     *     - `generate_key_type` (string, optional): Type of key pair to generate. `rsa` is an RSA-4096 key pair and is the default. `gnupg_hybrid` is a GnuPG post-quantum key pair with an ML-KEM hybrid encryption subkey. `rfc9980` is an RFC 9980 post-quantum key pair with an ML-KEM-768+X25519 encryption subkey. Used for the generation of the key. Will be ignored if `generate_keypair` is false. Allowed values: rsa, gnupg_hybrid, rfc9980.
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\GpgKey
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
@@ -803,6 +867,10 @@ class GpgKey
 
         if (isset($params['generate_email']) && !is_string($params['generate_email'])) {
             throw new \Files\Exception\InvalidParameterException('$generate_email must be of type string; received ' . gettype(@$params['generate_email']));
+        }
+
+        if (isset($params['generate_key_type']) && !is_string($params['generate_key_type'])) {
+            throw new \Files\Exception\InvalidParameterException('$generate_key_type must be of type string; received ' . gettype(@$params['generate_key_type']));
         }
 
         $response = Api::sendRequest('/gpg_keys', 'POST', $params, $options);

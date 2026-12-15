@@ -59,7 +59,12 @@ class Logger
             return;
         }
 
-        if (Files::$logLevel < $level) {
+        $configuredLevel = Files::$logLevel;
+        if (!is_int($configuredLevel) || $configuredLevel < LogLevel::NONE || $configuredLevel > LogLevel::DEBUG) {
+            $configuredLevel = LogLevel::WARN;
+        }
+
+        if ($configuredLevel < $level) {
             return;
         }
 

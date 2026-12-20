@@ -94,6 +94,7 @@ require_once __DIR__ . '/../Files.php';
  * @property bool|null $domain_hsts_header Send HSTS (HTTP Strict Transport Security) header when visitors access the site via a custom domain?
  * @property string|null $domain_letsencrypt_chain Letsencrypt chain to use when registering SSL Certificate for domain. No longer used as of 2026.
  * @property string|null $email Main email for this site
+ * @property bool|null $exavault_api_available Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
  * @property bool|null $fedramp Are FedRAMP security restrictions enabled for this site?
  * @property bool|null $files_com_remote_server_enabled Allow other Files.com sites to use this site's API keys for native Files.com Remote Server connections? Defaults to true and applies to all keys and workspaces on this site. When false, new pairings and access through existing connections are rejected without revoking keys or deleting connections. Re-enabling permits access again with usable keys. Does not disable this site's connections to other sites, ordinary API access, or Connected Sites.
  * @property bool|null $ftp_enabled Is FTP enabled?
@@ -1032,6 +1033,15 @@ class Site
     public function getEmail()
     {
         return isset($this->attributes['email']) ? $this->attributes['email'] : null;
+    }
+    /**
+     * Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
+     *
+     * @return bool|null
+     */
+    public function getExavaultApiAvailable()
+    {
+        return isset($this->attributes['exavault_api_available']) ? $this->attributes['exavault_api_available'] : null;
     }
     /**
      * Are FedRAMP security restrictions enabled for this site?
@@ -2200,6 +2210,7 @@ class Site
      *     - `users_can_create_api_keys` (bool, optional): Allow users to create their own API keys?
      *     - `users_can_create_ssh_keys` (bool, optional): Allow users to create their own SSH keys?
      *     - `show_user_notifications_log_in_link` (bool, optional): Show log in link in user notifications?
+     *     - `exavault_api_available` (bool, optional): Allow the legacy ExaVault v1.2 and v2.0 APIs across all Workspaces. Only Files.com can enable them. Site Administrators can disable them permanently; once disabled, nobody can re-enable them. New sites default to disabled.
      *     - `sftp_host_key_type` (string, optional): Sftp Host Key Type
      *     - `active_sftp_host_key_id` (int, optional): Id of the currently selected custom SFTP Host Key
      *     - `active_sftp_host_key_ids` (int[], optional): Ids of the selected custom SFTP Host Keys
@@ -2737,6 +2748,10 @@ class Site
 
         if (isset($params['show_user_notifications_log_in_link']) && !is_scalar($params['show_user_notifications_log_in_link'])) {
             throw new \Files\Exception\InvalidParameterException('$show_user_notifications_log_in_link must be of type boolean; received ' . gettype(@$params['show_user_notifications_log_in_link']));
+        }
+
+        if (isset($params['exavault_api_available']) && !is_scalar($params['exavault_api_available'])) {
+            throw new \Files\Exception\InvalidParameterException('$exavault_api_available must be of type boolean; received ' . gettype(@$params['exavault_api_available']));
         }
 
         if (isset($params['sftp_host_key_type']) && !is_string($params['sftp_host_key_type'])) {

@@ -758,14 +758,19 @@ class ApiTest extends TestCase
             // A model object's own options choose the credential of its requests in the same way.
             Files::setSessionId('session-a');
             $history = [];
-            $stack = HandlerStack::create(new MockHandler([new Response(204)]));
+            $stack = HandlerStack::create(new MockHandler([new Response(204), new Response(200), new Response(200)]));
             $stack->push(Middleware::history($history));
             Files::setHandler($stack);
 
             (new ApiKey(['id' => 5], ['api_key' => 'key-b']))->delete();
+            $file = new File(['path' => 'a.txt'], ['api_key' => 'key-b']);
+            $file->copyTo('b.txt');
+            $file->moveTo('c.txt');
 
-            $this->assertCount(1, $history);
-            $this->assertSame(['x-filesapi-key' => ['key-b']], $credentials($history[0]['request']));
+            $this->assertCount(3, $history);
+            foreach ($history as $transaction) {
+                $this->assertSame(['x-filesapi-key' => ['key-b']], $credentials($transaction['request']));
+            }
         } finally {
             Files::setSessionId(null);
         }

@@ -841,7 +841,7 @@ class File
         }
 
         $params = ['destination' => $destinationFilePath];
-        $response = Api::sendRequest('/file_actions/copy/' . rawurlencode($this->path), 'POST', $params);
+        $response = Api::sendRequest('/file_actions/copy/' . rawurlencode($this->path), 'POST', $params, $this->options);
         return $response->data;
     }
 
@@ -905,7 +905,7 @@ class File
         }
 
         $params = ['destination' => $destinationFilePath];
-        $response = Api::sendRequest('/file_actions/move/' . rawurlencode($this->path), 'POST', $params);
+        $response = Api::sendRequest('/file_actions/move/' . rawurlencode($this->path), 'POST', $params, $this->options);
         return $response->data;
     }
 

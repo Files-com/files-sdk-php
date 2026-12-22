@@ -12,7 +12,7 @@ require_once __DIR__ . '/../Files.php';
  *
  * @property bool|null $allow_bypassing_2fa_policies Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
  * @property string|null $allowed_ips A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
- * @property bool|null $allow_credential_changes Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+ * @property bool|null $allow_credential_changes Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
  * @property bool|null $allow_providing_gpg_keys Allow Partner Admins to provide GPG keys.
  * @property bool|null $allow_user_creation Allow Partner Admins to create users.
  * @property bool|null $cc_emails_to_responsible_party When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -147,7 +147,7 @@ class Partner
         return $this->attributes['allowed_ips'] = $value;
     }
     /**
-     * Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+     * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
      *
      * @return bool|null
      */
@@ -157,7 +157,7 @@ class Partner
     }
 
     /**
-     * Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+     * Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
      *
      * @param bool|null $value
      * @return bool|null The assigned value.
@@ -561,7 +561,7 @@ class Partner
      *     - `ai_assistant_personality_id` (int, optional): AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
      *     - `allowed_ips` (string, optional): A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
      *     - `allow_bypassing_2fa_policies` (bool, optional): Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-     *     - `allow_credential_changes` (bool, optional): Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+     *     - `allow_credential_changes` (bool, optional): Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
      *     - `allow_providing_gpg_keys` (bool, optional): Allow Partner Admins to provide GPG keys.
      *     - `allow_user_creation` (bool, optional): Allow Partner Admins to create users.
      *     - `cc_emails_to_responsible_party` (bool, optional): When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
@@ -853,7 +853,7 @@ class Partner
      *     - `ai_assistant_personality_id` (int, optional): AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it.
      *     - `allowed_ips` (string, optional): A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists.
      *     - `allow_bypassing_2fa_policies` (bool, optional): Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users.
-     *     - `allow_credential_changes` (bool, optional): Allow Partner Admins to change or reset credentials for users belonging to this Partner.
+     *     - `allow_credential_changes` (bool, optional): Allow Partner Admins to change usernames and email addresses, and change or reset credentials, for users belonging to this Partner.
      *     - `allow_providing_gpg_keys` (bool, optional): Allow Partner Admins to provide GPG keys.
      *     - `allow_user_creation` (bool, optional): Allow Partner Admins to create users.
      *     - `cc_emails_to_responsible_party` (bool, optional): When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.

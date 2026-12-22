@@ -171,7 +171,7 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $site_header Custom site header text for authenticated pages
  * @property string|null $site_public_footer Custom site footer text for public pages
  * @property string|null $site_public_header Custom site header text for public pages
- * @property string|null $smtp_address SMTP server hostname or IP
+ * @property string|null $smtp_address SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the change.
  * @property string|null $smtp_authentication SMTP server authentication type
  * @property string|null $smtp_from From address to use when mailing through custom SMTP
  * @property int|null $smtp_port SMTP server port
@@ -1728,7 +1728,7 @@ class Site
         return isset($this->attributes['site_public_header']) ? $this->attributes['site_public_header'] : null;
     }
     /**
-     * SMTP server hostname or IP
+     * SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the change.
      *
      * @return string|null
      */
@@ -2251,7 +2251,7 @@ class Site
      *     - `login_help_text` (string, optional): Login help text
      *     - `use_dedicated_ips_for_smtp` (bool, optional): If using custom SMTP, should we use dedicated IPs to deliver emails?
      *     - `email_footer_custom_text` (string, optional): Custom footer text for system-generated emails (as Markdown). Supports standard strftime date/time patterns like %Y (4-digit year), %m (month), %d (day).
-     *     - `smtp_address` (string, optional): SMTP server hostname or IP
+     *     - `smtp_address` (string, optional): SMTP server hostname or IP. Changing this clears the saved password unless smtp_password is provided with the change.
      *     - `smtp_authentication` (string, optional): SMTP server authentication type
      *     - `smtp_from` (string, optional): From address to use when mailing through custom SMTP
      *     - `smtp_username` (string, optional): SMTP server username
@@ -2275,7 +2275,7 @@ class Site
      *     - `login_page_background_image_delete` (bool, optional): If true, will delete the file stored in login_page_background_image
      *     - `disable_2fa_with_delay` (bool, optional): If set to true, we will begin the process of disabling 2FA on this site.
      *     - `redirect_old_subdomain` (bool, optional): If true, and if changing the site subdomain, then create a redirect from the previous Files.com subdomain to the new Files.com subdomain.
-     *     - `smtp_password` (string, optional): Password for SMTP server.
+     *     - `smtp_password` (string, optional): Password for SMTP server. Required when changing smtp_address if SMTP authentication is enabled.
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\Site
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.

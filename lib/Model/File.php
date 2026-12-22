@@ -2625,9 +2625,15 @@ class File
      */
     public function save()
     {
-        $new_obj = self::create($this->path, $this->attributes, $this->options);
-        $this->attributes = $new_obj->attributes;
-        return true;
+        if (!@$this->attributes['action']) {
+            $new_obj = $this->update($this->attributes);
+            $this->attributes = $new_obj->attributes;
+            return true;
+        } else {
+            $new_obj = self::create($this->path, $this->attributes, $this->options);
+            $this->attributes = $new_obj->attributes;
+            return true;
+        }
     }
 
 

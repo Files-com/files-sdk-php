@@ -233,6 +233,8 @@ class ModelPersistenceTest extends TestCase
     {
         $this->respondWith([
             self::json(200, ['path' => 'docs/a.txt', 'priority_color' => 'red', 'size' => 12]),
+            self::json(200, ['path' => 'docs/a.txt', 'priority_color' => 'blue']),
+            self::json(201, ['path' => 'docs/a.txt', 'size' => 5]),
             self::json(200, ['path' => 'brand', 'id' => 4, 'thumbnail' => ['name' => 'logo.png']]),
         ]);
 
@@ -240,12 +242,26 @@ class ModelPersistenceTest extends TestCase
         $file->update(['priority_color' => 'red']);
         $this->assertSame(['docs/a.txt', 'red', 12], [$file->path, $file->priority_color, $file->getSize()]);
 
+        $file->setPriorityColor('blue');
+        $this->assertTrue($file->save());
+        $this->assertSame('blue', $file->priority_color);
+
+        // A File with an action, such as one that completes an upload, is created.
+        $upload = new File(['path' => 'docs/a.txt', 'action' => 'end', 'ref' => 'upload-1']);
+        $this->assertTrue($upload->save());
+        $this->assertSame([5, null], [$upload->size, $upload->getAction()]);
+
         $style = new Style(['path' => 'brand']);
         $this->assertTrue($style->save());
         $this->assertSame([4, 'logo.png'], [$style->getId(), $style->thumbnail->name]);
 
         $this->assertSame(
-            ['PATCH /api/rest/v1/files/docs%2Fa.txt', 'PATCH /api/rest/v1/styles/brand'],
+            [
+                'PATCH /api/rest/v1/files/docs%2Fa.txt',
+                'PATCH /api/rest/v1/files/docs%2Fa.txt',
+                'POST /api/rest/v1/files/docs%2Fa.txt',
+                'PATCH /api/rest/v1/styles/brand',
+            ],
             array_column($this->sentRequests(), 0)
         );
     }

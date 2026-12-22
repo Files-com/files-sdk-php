@@ -23,7 +23,8 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $name The name of the Partner.
  * @property string|null $notes Notes about this Partner.
  * @property int[]|null $partner_admin_ids Array of User IDs that are Partner Admins for this Partner.
- * @property int|null $partner_channel_template_id ID of the Partner Channel Template assigned to this Partner.
+ * @property int|null $partner_channel_template_id First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+ * @property int[]|null $partner_channel_template_ids IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
  * @property string|null $partnership_role This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`.
  * @property int|null $responsible_group_id ID of the Group responsible for this Partner.
  * @property int|null $responsible_user_id ID of the User responsible for this Partner.
@@ -366,7 +367,7 @@ class Partner
         return $this->attributes['partner_admin_ids'] = $value;
     }
     /**
-     * ID of the Partner Channel Template assigned to this Partner.
+     * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
      *
      * @return int|null
      */
@@ -376,7 +377,7 @@ class Partner
     }
 
     /**
-     * ID of the Partner Channel Template assigned to this Partner.
+     * First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -384,6 +385,26 @@ class Partner
     public function setPartnerChannelTemplateId($value)
     {
         return $this->attributes['partner_channel_template_id'] = $value;
+    }
+    /**
+     * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
+     *
+     * @return int[]|null
+     */
+    public function getPartnerChannelTemplateIds()
+    {
+        return isset($this->attributes['partner_channel_template_ids']) ? $this->attributes['partner_channel_template_ids'] : null;
+    }
+
+    /**
+     * IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
+     *
+     * @param int[]|null $value
+     * @return int[]|null The assigned value.
+     */
+    public function setPartnerChannelTemplateIds($value)
+    {
+        return $this->attributes['partner_channel_template_ids'] = $value;
     }
     /**
      * This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`.
@@ -545,7 +566,8 @@ class Partner
      *     - `allow_user_creation` (bool, optional): Allow Partner Admins to create users.
      *     - `cc_emails_to_responsible_party` (bool, optional): When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
      *     - `notes` (string, optional): Notes about this Partner.
-     *     - `partner_channel_template_id` (int, optional): ID of the Partner Channel Template assigned to this Partner.
+     *     - `partner_channel_template_id` (int, optional): First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+     *     - `partner_channel_template_ids` (int[], optional): IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
      *     - `responsible_group_id` (int, optional): ID of the Group responsible for this Partner.
      *     - `responsible_user_id` (int, optional): ID of the User responsible for this Partner.
      *     - `show_partner_channel_home_page` (bool, optional): Show Partner users a simplified home page built from this Partner's Channels.
@@ -608,6 +630,10 @@ class Partner
 
         if (isset($params['partner_channel_template_id']) && !is_int($params['partner_channel_template_id'])) {
             throw new \Files\Exception\InvalidParameterException('$partner_channel_template_id must be of type int; received ' . gettype(@$params['partner_channel_template_id']));
+        }
+
+        if (isset($params['partner_channel_template_ids']) && !is_array($params['partner_channel_template_ids'])) {
+            throw new \Files\Exception\InvalidParameterException('$partner_channel_template_ids must be of type array; received ' . gettype(@$params['partner_channel_template_ids']));
         }
 
         if (isset($params['responsible_group_id']) && !is_int($params['responsible_group_id'])) {
@@ -832,7 +858,8 @@ class Partner
      *     - `allow_user_creation` (bool, optional): Allow Partner Admins to create users.
      *     - `cc_emails_to_responsible_party` (bool, optional): When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address.
      *     - `notes` (string, optional): Notes about this Partner.
-     *     - `partner_channel_template_id` (int, optional): ID of the Partner Channel Template assigned to this Partner.
+     *     - `partner_channel_template_id` (int, optional): First assigned Partner Channel Template ID, for compatibility. Use partner_channel_template_ids for all assignments. Writing this field replaces all assignments with this one Template; null removes all assignments. The list takes precedence when both fields are provided.
+     *     - `partner_channel_template_ids` (int[], optional): IDs of Partner Channel Templates assigned to this Partner, in the same Site and Workspace. Providing this replaces all assignments; an empty array removes all assignments. Each Template maintains its own Channel. Unassigned Channels remain in place as manually managed Channels.
      *     - `responsible_group_id` (int, optional): ID of the Group responsible for this Partner.
      *     - `responsible_user_id` (int, optional): ID of the User responsible for this Partner.
      *     - `show_partner_channel_home_page` (bool, optional): Show Partner users a simplified home page built from this Partner's Channels.
@@ -888,6 +915,10 @@ class Partner
 
         if (isset($params['partner_channel_template_id']) && !is_int($params['partner_channel_template_id'])) {
             throw new \Files\Exception\InvalidParameterException('$partner_channel_template_id must be of type int; received ' . gettype(@$params['partner_channel_template_id']));
+        }
+
+        if (isset($params['partner_channel_template_ids']) && !is_array($params['partner_channel_template_ids'])) {
+            throw new \Files\Exception\InvalidParameterException('$partner_channel_template_ids must be of type array; received ' . gettype(@$params['partner_channel_template_ids']));
         }
 
         if (isset($params['responsible_group_id']) && !is_int($params['responsible_group_id'])) {

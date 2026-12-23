@@ -2688,6 +2688,7 @@ class User
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): User ID.
      *     - `new_owner_id` (int, optional): Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+     *     - `revoke_bundles` (bool, optional): If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
      * @return void
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
      */
@@ -2713,6 +2714,10 @@ class User
             throw new \Files\Exception\InvalidParameterException('$new_owner_id must be of type int; received ' . gettype(@$params['new_owner_id']));
         }
 
+        if (isset($params['revoke_bundles']) && !is_scalar($params['revoke_bundles'])) {
+            throw new \Files\Exception\InvalidParameterException('$revoke_bundles must be of type boolean; received ' . gettype(@$params['revoke_bundles']));
+        }
+
         $response = Api::sendRequest('/users/' . rawurlencode(strval(@$params['id'])) . '', 'DELETE', $params, $this->options);
         return;
     }
@@ -2727,6 +2732,7 @@ class User
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): User ID.
      *     - `new_owner_id` (int, optional): Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user.
+     *     - `revoke_bundles` (bool, optional): If true, revokes all Share Links owned by the deleted user in every Workspace and Child Site, in the background. Cannot be used with `new_owner_id`.
      * @return void
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
      */

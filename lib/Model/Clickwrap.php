@@ -12,10 +12,11 @@ require_once __DIR__ . '/../Files.php';
  *
  * @property int|null $id Clickwrap ID
  * @property string|null $name Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
- * @property string|null $body Body text of Clickwrap (supports Markdown formatting).
+ * @property string|null $body Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
  * @property string|null $use_with_users Use this Clickwrap for Users? Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login).
  * @property string|null $use_with_bundles Use this Clickwrap for Bundles?
  * @property string|null $use_with_inboxes Use this Clickwrap for Inboxes?
+ * @property bool|null $in_use Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances?
  * @package Files
  */
 class Clickwrap
@@ -131,7 +132,7 @@ class Clickwrap
         return $this->attributes['name'] = $value;
     }
     /**
-     * Body text of Clickwrap (supports Markdown formatting).
+     * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
      *
      * @return string|null
      */
@@ -141,7 +142,7 @@ class Clickwrap
     }
 
     /**
-     * Body text of Clickwrap (supports Markdown formatting).
+     * Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
      *
      * @param string|null $value
      * @return string|null The assigned value.
@@ -210,6 +211,26 @@ class Clickwrap
     {
         return $this->attributes['use_with_inboxes'] = $value;
     }
+    /**
+     * Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances?
+     *
+     * @return bool|null
+     */
+    public function getInUse()
+    {
+        return isset($this->attributes['in_use']) ? $this->attributes['in_use'] : null;
+    }
+
+    /**
+     * Is this Clickwrap in use by users, Share Links, or Inboxes, or retained for recorded user acceptances?
+     *
+     * @param bool|null $value
+     * @return bool|null The assigned value.
+     */
+    public function setInUse($value)
+    {
+        return $this->attributes['in_use'] = $value;
+    }
 
     // Saves the changes, then refreshes this object with the saved attributes, which it also returns as a separate
     // Clickwrap with this object's options. A response that is not a JSON object raises
@@ -223,7 +244,7 @@ class Clickwrap
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): Clickwrap ID.
      *     - `name` (string, optional): Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-     *     - `body` (string, optional): Body text of Clickwrap (supports Markdown formatting).
+     *     - `body` (string, optional): Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
      *     - `use_with_bundles` (string, optional): Use this Clickwrap for Bundles? Allowed values: none, available, require, available_to_all_users.
      *     - `use_with_inboxes` (string, optional): Use this Clickwrap for Inboxes? Allowed values: none, available, require, available_to_all_users.
      *     - `use_with_users` (string, optional): Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). Allowed values: none, require, require_all_users_once, require_all_users_always.
@@ -454,7 +475,7 @@ class Clickwrap
      *
      * @param array $params Request parameters.
      *     - `name` (string, optional): Name of the Clickwrap agreement (used when selecting from multiple Clickwrap agreements.)
-     *     - `body` (string, optional): Body text of Clickwrap (supports Markdown formatting).
+     *     - `body` (string, optional): Body text of Clickwrap (supports Markdown formatting). Cannot be changed while the Clickwrap is in use. Create a new Clickwrap for revised terms.
      *     - `use_with_bundles` (string, optional): Use this Clickwrap for Bundles? Allowed values: none, available, require, available_to_all_users.
      *     - `use_with_inboxes` (string, optional): Use this Clickwrap for Inboxes? Allowed values: none, available, require, available_to_all_users.
      *     - `use_with_users` (string, optional): Use this Clickwrap for Users?  Values: `none`, `require` (new user signup via email invitation only), `require_all_users_once` (show to all users at their next web login; once accepted, not shown again), `require_all_users_always` (show to all users on every web login). Allowed values: none, require, require_all_users_once, require_all_users_always.

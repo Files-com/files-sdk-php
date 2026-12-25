@@ -24,7 +24,6 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $public_certificate_serial Serial of public certificate used for message security.
  * @property string|null $public_certificate_not_before Not before value of public certificate used for message security.
  * @property string|null $public_certificate_not_after Not after value of public certificate used for message security.
- * @property string|null $private_key_password_md5 MD5 hash of private key password used for message security.
  * @property string|null $private_key PEM-encoded private key matching public_certificate.
  * @property string|null $private_key_password Password for the PEM-encoded private key.
  * @property string|null $pkcs12 Base64-encoded PKCS#12 (.pfx or .p12) file containing the identity's certificate and private key. Provide this instead of public_certificate and private_key.
@@ -382,26 +381,6 @@ class As2Station
     public function setPublicCertificateNotAfter($value)
     {
         return $this->attributes['public_certificate_not_after'] = $value;
-    }
-    /**
-     * MD5 hash of private key password used for message security.
-     *
-     * @return string|null
-     */
-    public function getPrivateKeyPasswordMd5()
-    {
-        return isset($this->attributes['private_key_password_md5']) ? $this->attributes['private_key_password_md5'] : null;
-    }
-
-    /**
-     * MD5 hash of private key password used for message security.
-     *
-     * @param string|null $value
-     * @return string|null The assigned value.
-     */
-    public function setPrivateKeyPasswordMd5($value)
-    {
-        return $this->attributes['private_key_password_md5'] = $value;
     }
     /**
      * PEM-encoded private key matching public_certificate.

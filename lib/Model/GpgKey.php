@@ -23,7 +23,6 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $private_key_md5 MD5 hash of the GPG private key.
  * @property string|null $generated_public_key GPG public key
  * @property string|null $generated_private_key GPG private key.
- * @property string|null $private_key_password_md5 GPG private key password. Only required for password protected keys.
  * @property string|null $public_key The GPG public key
  * @property string|null $private_key The GPG private key
  * @property string|null $private_key_password The GPG private key password
@@ -365,26 +364,6 @@ class GpgKey
     public function setGeneratedPrivateKey($value)
     {
         return $this->attributes['generated_private_key'] = $value;
-    }
-    /**
-     * GPG private key password. Only required for password protected keys.
-     *
-     * @return string|null
-     */
-    public function getPrivateKeyPasswordMd5()
-    {
-        return isset($this->attributes['private_key_password_md5']) ? $this->attributes['private_key_password_md5'] : null;
-    }
-
-    /**
-     * GPG private key password. Only required for password protected keys.
-     *
-     * @param string|null $value
-     * @return string|null The assigned value.
-     */
-    public function setPrivateKeyPasswordMd5($value)
-    {
-        return $this->attributes['private_key_password_md5'] = $value;
     }
     /**
      * The GPG public key

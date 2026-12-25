@@ -11,25 +11,25 @@ require_once __DIR__ . '/../Files.php';
  * A File object represents a file or folder on your Files.com site.
  *
  * @property string|null $path File/Folder path. This must be slash-delimited, but it must neither start nor end with a slash. Maximum of 5000 characters.
- * @property int|null $created_by_id User ID of the User who created the file/folder
- * @property int|null $created_by_api_key_id ID of the API key that created the file/folder
- * @property int|null $created_by_as2_incoming_message_id ID of the AS2 Incoming Message that created the file/folder
- * @property int|null $created_by_automation_id ID of the Automation that created the file/folder
- * @property int|null $created_by_bundle_registration_id ID of the Bundle Registration that created the file/folder
- * @property int|null $created_by_inbox_id ID of the Inbox that created the file/folder
- * @property int|null $created_by_remote_server_id ID of the Remote Server that created the file/folder
- * @property int|null $created_by_sync_id ID of the Sync that created the file/folder
+ * @property int|null $created_by_id User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_api_key_id ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_as2_incoming_message_id ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_automation_id ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_bundle_registration_id ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_inbox_id ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_remote_server_id ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $created_by_sync_id ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
  * @property object|null $custom_metadata Custom metadata map of keys and values. Limited to 32 keys, 256 characters per key and 1024 characters per value.
  * @property string|null $display_name File/Folder display name
  * @property string|null $type Type: `directory` or `file`.
  * @property int|null $size File/Folder size
  * @property string|null $created_at File created date/time
- * @property int|null $last_modified_by_id User ID of the User who last modified the file/folder
- * @property int|null $last_modified_by_api_key_id ID of the API key that last modified the file/folder
- * @property int|null $last_modified_by_automation_id ID of the Automation that last modified the file/folder
- * @property int|null $last_modified_by_bundle_registration_id ID of the Bundle Registration that last modified the file/folder
- * @property int|null $last_modified_by_remote_server_id ID of the Remote Server that last modified the file/folder
- * @property int|null $last_modified_by_sync_id ID of the Sync that last modified the file/folder
+ * @property int|null $last_modified_by_id User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $last_modified_by_api_key_id ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $last_modified_by_automation_id ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $last_modified_by_bundle_registration_id ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $last_modified_by_remote_server_id ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
+ * @property int|null $last_modified_by_sync_id ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
  * @property string|null $mtime File last modified date/time, according to the server. This is the timestamp of the last Files.com operation of the file, regardless of what modified timestamp was sent.
  * @property string|null $provided_mtime File last modified date/time, according to the client who set it. Files.com allows desktop, FTP, SFTP, and WebDAV clients to set modified at times. This allows Desktop<->Cloud syncing to preserve modified at times.
  * @property string|null $crc32 File CRC32 checksum. This is sometimes delayed, so if you get a blank response, wait and try again.
@@ -972,7 +972,7 @@ class File
         return $this->attributes['path'] = $value;
     }
     /**
-     * User ID of the User who created the file/folder
+     * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -982,7 +982,7 @@ class File
     }
 
     /**
-     * User ID of the User who created the file/folder
+     * User ID of the User who created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -992,7 +992,7 @@ class File
         return $this->attributes['created_by_id'] = $value;
     }
     /**
-     * ID of the API key that created the file/folder
+     * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1002,7 +1002,7 @@ class File
     }
 
     /**
-     * ID of the API key that created the file/folder
+     * ID of the API key that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1012,7 +1012,7 @@ class File
         return $this->attributes['created_by_api_key_id'] = $value;
     }
     /**
-     * ID of the AS2 Incoming Message that created the file/folder
+     * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1022,7 +1022,7 @@ class File
     }
 
     /**
-     * ID of the AS2 Incoming Message that created the file/folder
+     * ID of the AS2 Incoming Message that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1032,7 +1032,7 @@ class File
         return $this->attributes['created_by_as2_incoming_message_id'] = $value;
     }
     /**
-     * ID of the Automation that created the file/folder
+     * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1042,7 +1042,7 @@ class File
     }
 
     /**
-     * ID of the Automation that created the file/folder
+     * ID of the Automation that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1052,7 +1052,7 @@ class File
         return $this->attributes['created_by_automation_id'] = $value;
     }
     /**
-     * ID of the Bundle Registration that created the file/folder
+     * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1062,7 +1062,7 @@ class File
     }
 
     /**
-     * ID of the Bundle Registration that created the file/folder
+     * ID of the Bundle Registration that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1072,7 +1072,7 @@ class File
         return $this->attributes['created_by_bundle_registration_id'] = $value;
     }
     /**
-     * ID of the Inbox that created the file/folder
+     * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1082,7 +1082,7 @@ class File
     }
 
     /**
-     * ID of the Inbox that created the file/folder
+     * ID of the Inbox that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1092,7 +1092,7 @@ class File
         return $this->attributes['created_by_inbox_id'] = $value;
     }
     /**
-     * ID of the Remote Server that created the file/folder
+     * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1102,7 +1102,7 @@ class File
     }
 
     /**
-     * ID of the Remote Server that created the file/folder
+     * ID of the Remote Server that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1112,7 +1112,7 @@ class File
         return $this->attributes['created_by_remote_server_id'] = $value;
     }
     /**
-     * ID of the Sync that created the file/folder
+     * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1122,7 +1122,7 @@ class File
     }
 
     /**
-     * ID of the Sync that created the file/folder
+     * ID of the Sync that created the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1221,7 +1221,7 @@ class File
         return isset($this->attributes['created_at']) ? $this->attributes['created_at'] : null;
     }
     /**
-     * User ID of the User who last modified the file/folder
+     * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1231,7 +1231,7 @@ class File
     }
 
     /**
-     * User ID of the User who last modified the file/folder
+     * User ID of the User who last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1241,7 +1241,7 @@ class File
         return $this->attributes['last_modified_by_id'] = $value;
     }
     /**
-     * ID of the API key that last modified the file/folder
+     * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1251,7 +1251,7 @@ class File
     }
 
     /**
-     * ID of the API key that last modified the file/folder
+     * ID of the API key that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1261,7 +1261,7 @@ class File
         return $this->attributes['last_modified_by_api_key_id'] = $value;
     }
     /**
-     * ID of the Automation that last modified the file/folder
+     * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1271,7 +1271,7 @@ class File
     }
 
     /**
-     * ID of the Automation that last modified the file/folder
+     * ID of the Automation that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1281,7 +1281,7 @@ class File
         return $this->attributes['last_modified_by_automation_id'] = $value;
     }
     /**
-     * ID of the Bundle Registration that last modified the file/folder
+     * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1291,7 +1291,7 @@ class File
     }
 
     /**
-     * ID of the Bundle Registration that last modified the file/folder
+     * ID of the Bundle Registration that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1301,7 +1301,7 @@ class File
         return $this->attributes['last_modified_by_bundle_registration_id'] = $value;
     }
     /**
-     * ID of the Remote Server that last modified the file/folder
+     * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1311,7 +1311,7 @@ class File
     }
 
     /**
-     * ID of the Remote Server that last modified the file/folder
+     * ID of the Remote Server that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -1321,7 +1321,7 @@ class File
         return $this->attributes['last_modified_by_remote_server_id'] = $value;
     }
     /**
-     * ID of the Sync that last modified the file/folder
+     * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @return int|null
      */
@@ -1331,7 +1331,7 @@ class File
     }
 
     /**
-     * ID of the Sync that last modified the file/folder
+     * ID of the Sync that last modified the file/folder. Returned only to site-wide API keys, Site Admins, Read-Only Site Admins, Workspace Admins, Partner Admins, Group Admins, and Folder Admins outside Custom Workspaces. Not returned for files on another Site opened through Connected Sites or a Files.com Remote Server.
      *
      * @param int|null $value
      * @return int|null The assigned value.

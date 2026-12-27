@@ -24,7 +24,7 @@ require_once __DIR__ . '/../Files.php';
  * @property int|null $max_connections Max number of parallel connections. Ignored for S3 connections (we will parallelize these as much as possible).
  * @property bool|null $pin_to_site_region If true, we will ensure that all communications with this remote server are made through the primary region of the site. This setting can also be overridden by a site-wide setting which will force it to true.
  * @property string|null $pinned_region If set, all communications with this remote server are made through the provided region.
- * @property int|null $remote_server_credential_id ID of Remote Server Credential, if applicable.
+ * @property int|null $remote_server_credential_id ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server connects clears this unless it is provided with the change.
  * @property string|null $s3_bucket S3 bucket name
  * @property string|null $s3_region S3 region
  * @property string|null $s3_kms_key_id ARN of the AWS KMS key that encrypts files written to the bucket (SSE-KMS). Leave blank unless your bucket requires a specific key.
@@ -470,7 +470,7 @@ class RemoteServer
         return $this->attributes['pinned_region'] = $value;
     }
     /**
-     * ID of Remote Server Credential, if applicable.
+     * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server connects clears this unless it is provided with the change.
      *
      * @return int|null
      */
@@ -480,7 +480,7 @@ class RemoteServer
     }
 
     /**
-     * ID of Remote Server Credential, if applicable.
+     * ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server connects clears this unless it is provided with the change.
      *
      * @param int|null $value
      * @return int|null The assigned value.
@@ -2427,7 +2427,7 @@ class RemoteServer
      *     - `pin_to_site_region` (bool, optional): If true, we will ensure that all communications with this remote server are made through the primary region of the site.  This setting can also be overridden by a site-wide setting which will force it to true.
      *     - `port` (int, optional): Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent.
      *     - `upload_staging_path` (string, optional): Upload staging path.  Applies to SFTP only.  If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command.  This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP.
-     *     - `remote_server_credential_id` (int, optional): ID of Remote Server Credential, if applicable.
+     *     - `remote_server_credential_id` (int, optional): ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server connects clears this unless it is provided with the change.
      *     - `s3_assume_role_arn` (string, optional): AWS IAM Role ARN for AssumeRole authentication.
      *     - `s3_assume_role_duration_seconds` (int, optional): Session duration in seconds for AssumeRole authentication (900-43200).
      *     - `s3_bucket` (string, optional): S3 bucket name
@@ -3102,7 +3102,7 @@ class RemoteServer
      *     - `pin_to_site_region` (bool, optional): If true, we will ensure that all communications with this remote server are made through the primary region of the site.  This setting can also be overridden by a site-wide setting which will force it to true.
      *     - `port` (int, optional): Port for remote server. For Agent Remote Servers, the Agent reports its downstream proxy port at each registration, replacing the stored value. This field is not included in the generated Agent configuration file. Setting it on Create or Update does not change the running Agent.
      *     - `upload_staging_path` (string, optional): Upload staging path.  Applies to SFTP only.  If a path is provided here, files will first be uploaded to this path on the remote folder and the moved into the final correct path via an SFTP move command.  This is required by some remote MFT systems to emulate atomic uploads, which are otherwise not supoprted by SFTP.
-     *     - `remote_server_credential_id` (int, optional): ID of Remote Server Credential, if applicable.
+     *     - `remote_server_credential_id` (int, optional): ID of Remote Server Credential, if applicable. Except for Agent Remote Servers, changing where the Remote Server connects clears this unless it is provided with the change.
      *     - `s3_assume_role_arn` (string, optional): AWS IAM Role ARN for AssumeRole authentication.
      *     - `s3_assume_role_duration_seconds` (int, optional): Session duration in seconds for AssumeRole authentication (900-43200).
      *     - `s3_bucket` (string, optional): S3 bucket name

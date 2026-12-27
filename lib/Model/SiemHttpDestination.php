@@ -13,7 +13,7 @@ require_once __DIR__ . '/../Files.php';
  * @property int|null $id SIEM HTTP Destination ID
  * @property string|null $name Name for this Destination
  * @property string|null $destination_type Destination Type
- * @property string|null $destination_url Destination Url
+ * @property string|null $destination_url Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
  * @property string|null $file_destination_path Applicable only for destination type: file. Destination folder path on Files.com.
  * @property string|null $file_format Applicable only for destination type: file. Generated file format.
  * @property int|null $file_interval_minutes Applicable only for destination type: file. Interval, in minutes, between file deliveries.
@@ -207,7 +207,7 @@ class SiemHttpDestination
         return $this->attributes['destination_type'] = $value;
     }
     /**
-     * Destination Url
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
      *
      * @return string|null
      */
@@ -217,7 +217,7 @@ class SiemHttpDestination
     }
 
     /**
-     * Destination Url
+     * Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
      *
      * @param string|null $value
      * @return string|null The assigned value.
@@ -1430,7 +1430,7 @@ class SiemHttpDestination
      *     - `exavault_api_request_send_enabled` (bool, optional): Whether or not sending is enabled for exavault_api_request logs.
      *     - `settings_change_send_enabled` (bool, optional): Whether or not sending is enabled for settings_change logs.
      *     - `destination_type` (string, optional): Destination Type Allowed values: generic, splunk, azure_legacy, qradar, sumo, rapid7, solar_winds, new_relic, datadog, azure, file, crowdstrike, splunk_compatible.
-     *     - `destination_url` (string, optional): Destination Url
+     *     - `destination_url` (string, optional): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
      * @return \Files\Model\SiemHttpDestination
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
      */
@@ -1796,7 +1796,7 @@ class SiemHttpDestination
      *     - `exavault_api_request_send_enabled` (bool, optional): Whether or not sending is enabled for exavault_api_request logs.
      *     - `settings_change_send_enabled` (bool, optional): Whether or not sending is enabled for settings_change logs.
      *     - `destination_type` (string, required): Destination Type Allowed values: generic, splunk, azure_legacy, qradar, sumo, rapid7, solar_winds, new_relic, datadog, azure, file, crowdstrike, splunk_compatible.
-     *     - `destination_url` (string, optional): Destination Url
+     *     - `destination_url` (string, optional): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\SiemHttpDestination
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
@@ -1948,7 +1948,7 @@ class SiemHttpDestination
      * @param array $params Request parameters.
      *     - `siem_http_destination_id` (int, optional): SIEM HTTP Destination ID
      *     - `destination_type` (string, optional): Destination Type Allowed values: generic, splunk, azure_legacy, qradar, sumo, rapid7, solar_winds, new_relic, datadog, azure, file, crowdstrike, splunk_compatible.
-     *     - `destination_url` (string, optional): Destination Url
+     *     - `destination_url` (string, optional): Destination Url. Changing this clears any saved tokens, keys, and passwords that are not provided with the change.
      *     - `name` (string, optional): Name for this Destination
      *     - `additional_headers` (array|object, optional): Additional HTTP Headers included in calls to the destination URL
      *     - `sending_active` (bool, optional): Whether this SIEM HTTP Destination is currently being sent to or not

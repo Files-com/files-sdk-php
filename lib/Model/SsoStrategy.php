@@ -54,10 +54,10 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $ldap_domain Domain name that will be appended to LDAP usernames
  * @property bool|null $display_on_login_page Should this strategy be displayed on the login page?
  * @property string|null $public_sso_domain Username domain that can publicly discover this SSO provider on this site. Set to null to turn off discovery.
- * @property string|null $ldap_host LDAP host
- * @property string|null $ldap_host_2 LDAP backup host
- * @property string|null $ldap_host_3 LDAP backup host
- * @property int|null $ldap_port LDAP port
+ * @property string|null $ldap_host LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+ * @property string|null $ldap_host_2 LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+ * @property string|null $ldap_host_3 LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
+ * @property int|null $ldap_port LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change.
  * @property bool|null $ldap_provisioning_enabled Use LDAP server settings for scheduled provisioning while using this SSO provider for authentication?
  * @property bool|null $ldap_secure Use secure LDAP?
  * @property string|null $ldap_server_certificate How to validate the LDAP server certificate. `require_match` validates the certificate chain and hostname; `allow_any` disables certificate validation.
@@ -535,7 +535,7 @@ class SsoStrategy
         return isset($this->attributes['public_sso_domain']) ? $this->attributes['public_sso_domain'] : null;
     }
     /**
-     * LDAP host
+     * LDAP host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
      *
      * @return string|null
      */
@@ -544,7 +544,7 @@ class SsoStrategy
         return isset($this->attributes['ldap_host']) ? $this->attributes['ldap_host'] : null;
     }
     /**
-     * LDAP backup host
+     * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
      *
      * @return string|null
      */
@@ -553,7 +553,7 @@ class SsoStrategy
         return isset($this->attributes['ldap_host_2']) ? $this->attributes['ldap_host_2'] : null;
     }
     /**
-     * LDAP backup host
+     * LDAP backup host. Changing this to a new host clears the saved LDAP password unless ldap_password is provided with the change.
      *
      * @return string|null
      */
@@ -562,7 +562,7 @@ class SsoStrategy
         return isset($this->attributes['ldap_host_3']) ? $this->attributes['ldap_host_3'] : null;
     }
     /**
-     * LDAP port
+     * LDAP port. Changing this clears the saved LDAP password unless ldap_password is provided with the change.
      *
      * @return int|null
      */

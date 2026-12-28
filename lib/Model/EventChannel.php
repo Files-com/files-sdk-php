@@ -243,7 +243,6 @@ class EventChannel
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): Event Channel ID.
      *     - `name` (string, optional): Event Channel name.
-     *     - `workspace_id` (int, optional): Workspace ID. 0 means the default workspace.
      *     - `description` (string, optional): Event Channel description.
      *     - `enabled` (bool, optional): Whether this Event Channel can dispatch events.
      *     - `default_channel` (bool, optional): Whether this Event Channel is the default destination for newly published events.
@@ -270,10 +269,6 @@ class EventChannel
 
         if (isset($params['name']) && !is_string($params['name'])) {
             throw new \Files\Exception\InvalidParameterException('$name must be of type string; received ' . gettype(@$params['name']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         if (isset($params['description']) && !is_string($params['description'])) {
@@ -475,10 +470,10 @@ class EventChannel
      *
      * @param array $params Request parameters.
      *     - `name` (string, required): Event Channel name.
-     *     - `workspace_id` (int, optional): Workspace ID. 0 means the default workspace.
      *     - `description` (string, optional): Event Channel description.
      *     - `enabled` (bool, optional): Whether this Event Channel can dispatch events.
      *     - `default_channel` (bool, optional): Whether this Event Channel is the default destination for newly published events.
+     *     - `workspace_id` (int, optional): Workspace ID. 0 means the default workspace.
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\EventChannel
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
@@ -493,10 +488,6 @@ class EventChannel
             throw new \Files\Exception\InvalidParameterException('$name must be of type string; received ' . gettype(@$params['name']));
         }
 
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
-        }
-
         if (isset($params['description']) && !is_string($params['description'])) {
             throw new \Files\Exception\InvalidParameterException('$description must be of type string; received ' . gettype(@$params['description']));
         }
@@ -507,6 +498,10 @@ class EventChannel
 
         if (isset($params['default_channel']) && !is_scalar($params['default_channel'])) {
             throw new \Files\Exception\InvalidParameterException('$default_channel must be of type boolean; received ' . gettype(@$params['default_channel']));
+        }
+
+        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         $response = Api::sendRequest('/event_channels', 'POST', $params, $options);

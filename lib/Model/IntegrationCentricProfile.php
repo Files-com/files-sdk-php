@@ -202,7 +202,6 @@ class IntegrationCentricProfile
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): Integration Centric Profile ID.
      *     - `name` (string, optional): Profile name
-     *     - `workspace_id` (int, optional): Workspace ID
      *     - `expected_remote_servers` ((array|object)[], optional): Remote Server integrations the user is expected to add and connect. Each entry requires `server_type` and may include a display `name`.
      *     - `use_for_all_users` (bool, optional): Whether this profile applies to all users in the Workspace by default
      * @return \Files\Model\IntegrationCentricProfile
@@ -228,10 +227,6 @@ class IntegrationCentricProfile
 
         if (isset($params['name']) && !is_string($params['name'])) {
             throw new \Files\Exception\InvalidParameterException('$name must be of type string; received ' . gettype(@$params['name']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         if (isset($params['expected_remote_servers']) && !is_array($params['expected_remote_servers'])) {

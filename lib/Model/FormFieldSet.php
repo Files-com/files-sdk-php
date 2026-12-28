@@ -329,7 +329,6 @@ class FormFieldSet
      *     - `id` (int, optional when set on this model): Form Field Set ID.
      *     - `title` (string, optional): Title to be displayed
      *     - `require_complete_metadata_capture` (bool, optional): Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-     *     - `workspace_id` (int, optional): Workspace ID
      *     - `skip_email` (bool, optional): Skip validating form email
      *     - `skip_name` (bool, optional): Skip validating form name
      *     - `skip_company` (bool, optional): Skip validating company
@@ -361,10 +360,6 @@ class FormFieldSet
 
         if (isset($params['require_complete_metadata_capture']) && !is_scalar($params['require_complete_metadata_capture'])) {
             throw new \Files\Exception\InvalidParameterException('$require_complete_metadata_capture must be of type boolean; received ' . gettype(@$params['require_complete_metadata_capture']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         if (isset($params['skip_email']) && !is_scalar($params['skip_email'])) {
@@ -579,11 +574,11 @@ class FormFieldSet
      *     - `user_id` (int, optional): User ID.  Provide a value of `0` to operate the current session's user.
      *     - `title` (string, optional): Title to be displayed
      *     - `require_complete_metadata_capture` (bool, optional): Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture
-     *     - `workspace_id` (int, optional): Workspace ID
      *     - `skip_email` (bool, optional): Skip validating form email
      *     - `skip_name` (bool, optional): Skip validating form name
      *     - `skip_company` (bool, optional): Skip validating company
      *     - `form_fields` ((array|object)[], optional):
+     *     - `workspace_id` (int, optional): Workspace ID
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\FormFieldSet
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
@@ -602,10 +597,6 @@ class FormFieldSet
             throw new \Files\Exception\InvalidParameterException('$require_complete_metadata_capture must be of type boolean; received ' . gettype(@$params['require_complete_metadata_capture']));
         }
 
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
-        }
-
         if (isset($params['skip_email']) && !is_scalar($params['skip_email'])) {
             throw new \Files\Exception\InvalidParameterException('$skip_email must be of type boolean; received ' . gettype(@$params['skip_email']));
         }
@@ -620,6 +611,10 @@ class FormFieldSet
 
         if (isset($params['form_fields']) && !is_array($params['form_fields'])) {
             throw new \Files\Exception\InvalidParameterException('$form_fields must be of type array; received ' . gettype(@$params['form_fields']));
+        }
+
+        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         $response = Api::sendRequest('/form_field_sets', 'POST', $params, $options);

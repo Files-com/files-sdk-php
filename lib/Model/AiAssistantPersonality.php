@@ -246,7 +246,6 @@ class AiAssistantPersonality
      *     - `name` (string, optional): AI Assistant Personality name.
      *     - `system_prompt` (string, optional): System prompt injected into the in-app AI Assistant.
      *     - `use_by_default` (bool, optional): Whether this personality is the default personality for the Workspace.
-     *     - `workspace_id` (int, optional): Workspace ID. `0` means the default workspace.
      * @return \Files\Model\AiAssistantPersonality
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
      */
@@ -282,10 +281,6 @@ class AiAssistantPersonality
 
         if (isset($params['use_by_default']) && !is_scalar($params['use_by_default'])) {
             throw new \Files\Exception\InvalidParameterException('$use_by_default must be of type boolean; received ' . gettype(@$params['use_by_default']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         $response = Api::sendRequest('/ai_assistant_personalities/' . rawurlencode(strval(@$params['id'])) . '', 'PATCH', $params, $this->options);

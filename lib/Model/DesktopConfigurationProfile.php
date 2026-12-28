@@ -223,7 +223,6 @@ class DesktopConfigurationProfile
      * @param array $params Request parameters.
      *     - `id` (int, optional when set on this model): Desktop Configuration Profile ID.
      *     - `name` (string, optional): Profile name
-     *     - `workspace_id` (int, optional): Workspace ID
      *     - `mount_mappings` (array|object, optional): Mount point mappings for the desktop app. Keys must be a single uppercase Windows drive letter other than A, B, or C, and values are Files.com paths to mount there.
      *     - `use_for_all_users` (bool, optional): Whether this profile applies to all users in the Workspace by default
      *     - `disable_drive_mounting` (bool, optional): Whether the desktop app should hide drive mounting, prevent new drive mounts, and unmount active drive mounts for users with this profile
@@ -250,10 +249,6 @@ class DesktopConfigurationProfile
 
         if (isset($params['name']) && !is_string($params['name'])) {
             throw new \Files\Exception\InvalidParameterException('$name must be of type string; received ' . gettype(@$params['name']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         if (isset($params['use_for_all_users']) && !is_scalar($params['use_for_all_users'])) {

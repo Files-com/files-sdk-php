@@ -37,10 +37,10 @@ require_once __DIR__ . '/../Files.php';
  * @property string|null $provision_group_exclusion Comma-separated list of group names for groups (with optional wildcards) that will be excluded from auto-provisioning.
  * @property string|null $provision_group_inclusion Comma-separated list of group names for groups (with optional wildcards) that will be auto-provisioned.
  * @property string|null $provision_group_required Comma or newline separated list of group names (with optional wildcards) to require membership for user provisioning.
- * @property string|null $provision_email_signup_groups Comma-separated list of group names whose members will be created with email_signup authentication.
- * @property string|null $provision_readonly_site_admin_groups Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
- * @property string|null $provision_site_admin_groups Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
- * @property string|null $provision_group_admin_groups Comma-separated list of group names whose members will be provisioned as Group Admins.
+ * @property string|null $provision_email_signup_groups Comma-separated list of group names whose members sign in with email_signup authentication instead of SSO. Applies when a directory sync adds a user to a listed group, or first includes a member who was added another way; adding a member any other way does not itself change how they sign in. A user who is no longer in any listed group returns to SSO.
+ * @property string|null $provision_readonly_site_admin_groups Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO provider. A directory sync that adds a user to a listed group, or first includes a member who was added another way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
+ * @property string|null $provision_site_admin_groups Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. A directory sync that adds a user to a listed group, or first includes a member who was added another way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
+ * @property string|null $provision_group_admin_groups Comma-separated list of group names whose members become Group Admins of that group when a directory sync adds them, or first includes them after they were added another way.
  * @property bool|null $provision_attachments_permission
  * @property bool|null $provision_dav_permission Auto-provisioned users get WebDAV permission?
  * @property bool|null $provision_ftp_permission Auto-provisioned users get FTP permission?
@@ -382,7 +382,7 @@ class SsoStrategy
         return isset($this->attributes['provision_group_required']) ? $this->attributes['provision_group_required'] : null;
     }
     /**
-     * Comma-separated list of group names whose members will be created with email_signup authentication.
+     * Comma-separated list of group names whose members sign in with email_signup authentication instead of SSO. Applies when a directory sync adds a user to a listed group, or first includes a member who was added another way; adding a member any other way does not itself change how they sign in. A user who is no longer in any listed group returns to SSO.
      *
      * @return string|null
      */
@@ -391,7 +391,7 @@ class SsoStrategy
         return isset($this->attributes['provision_email_signup_groups']) ? $this->attributes['provision_email_signup_groups'] : null;
     }
     /**
-     * Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
+     * Comma-separated list of group names used to grant or remove Read-Only Site Admin access for users on this SSO provider. A directory sync that adds a user to a listed group, or first includes a member who was added another way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
      *
      * @return string|null
      */
@@ -400,7 +400,7 @@ class SsoStrategy
         return isset($this->attributes['provision_readonly_site_admin_groups']) ? $this->attributes['provision_readonly_site_admin_groups'] : null;
     }
     /**
-     * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. When this list is nonempty and a directory sync changes a user's group membership, membership in at least one listed group grants this access; membership in none removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
+     * Comma-separated list of group names used to grant or remove Site Admin access for users on this SSO provider. A directory sync that adds a user to a listed group, or first includes a member who was added another way, grants this access. When this list is nonempty, a directory sync that changes a user's groups and leaves them in no listed group removes it, including access granted manually. Directory syncs include SCIM requests from any provider on the site, LDAP syncs, and sign-ins that set the user's groups from the identity provider. Membership changes made any other way, including through the web app, API, SDKs, or CLI, do not affect administrator access.
      *
      * @return string|null
      */
@@ -409,7 +409,7 @@ class SsoStrategy
         return isset($this->attributes['provision_site_admin_groups']) ? $this->attributes['provision_site_admin_groups'] : null;
     }
     /**
-     * Comma-separated list of group names whose members will be provisioned as Group Admins.
+     * Comma-separated list of group names whose members become Group Admins of that group when a directory sync adds them, or first includes them after they were added another way.
      *
      * @return string|null
      */

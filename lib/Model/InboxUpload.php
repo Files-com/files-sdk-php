@@ -129,6 +129,8 @@ class InboxUpload
      *     - `filter_gteq` (array|object, optional): If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`.
      *     - `filter_lt` (array|object, optional): If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`.
      *     - `filter_lteq` (array|object, optional): If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`.
+     *     - `inbox_id` (int, optional): ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+     *     - `inbox_registration_id` (int, optional): ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.
      * @param array $options Request options, including api_key, session_id, workspace_id and Guzzle options.
      * @return \Files\Model\InboxUpload[]
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
@@ -141,6 +143,14 @@ class InboxUpload
 
         if (isset($params['per_page']) && !is_int($params['per_page'])) {
             throw new \Files\Exception\InvalidParameterException('$per_page must be of type int; received ' . gettype(@$params['per_page']));
+        }
+
+        if (isset($params['inbox_id']) && !is_int($params['inbox_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$inbox_id must be of type int; received ' . gettype(@$params['inbox_id']));
+        }
+
+        if (isset($params['inbox_registration_id']) && !is_int($params['inbox_registration_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$inbox_registration_id must be of type int; received ' . gettype(@$params['inbox_registration_id']));
         }
 
         $response = Api::sendRequest('/inbox_uploads', 'GET', $params, $options);
@@ -169,6 +179,14 @@ class InboxUpload
 
         if (isset($params['per_page']) && !is_int($params['per_page'])) {
             throw new \Files\Exception\InvalidParameterException('$per_page must be of type int; received ' . gettype(@$params['per_page']));
+        }
+
+        if (isset($params['inbox_id']) && !is_int($params['inbox_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$inbox_id must be of type int; received ' . gettype(@$params['inbox_id']));
+        }
+
+        if (isset($params['inbox_registration_id']) && !is_int($params['inbox_registration_id'])) {
+            throw new \Files\Exception\InvalidParameterException('$inbox_registration_id must be of type int; received ' . gettype(@$params['inbox_registration_id']));
         }
 
         return \Files\Page::fetch('/inbox_uploads', $params, $options, InboxUpload::class);

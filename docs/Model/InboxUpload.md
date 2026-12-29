@@ -34,7 +34,10 @@
 ## List Inbox Uploads
 
 ```
-\Files\Model\InboxUpload::all();
+\Files\Model\InboxUpload::all([
+  'inbox_id' => 1,
+  'inbox_registration_id' => 1,
+]);
 ```
 
 `\Files\Model\InboxUpload::listPage()` takes the same parameters and returns the results
@@ -51,3 +54,5 @@ one `\Files\Page` at a time, requesting each later page only when it is asked fo
 * `filter_gteq` (object): If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`.
 * `filter_lt` (object): If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`.
 * `filter_lteq` (object): If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`.
+* `inbox_id` (int64): ID of the associated Inbox. Either this or `inbox_registration_id` is required if the user is not a Site Admin.
+* `inbox_registration_id` (int64): ID of the associated Inbox Registration. Either this or `inbox_id` is required if the user is not a Site Admin.

@@ -779,7 +779,6 @@ class Expectation
      *     - `inactivity_interval` (int, optional): How many quiet seconds are required before final closure.
      *     - `max_open_interval` (int, optional): Hard-stop duration in seconds for unscheduled expectations.
      *     - `criteria` (array|object, optional): Versioned success criteria definition for the expectation, including optional Files Transform Script content validation in criteria v2.
-     *     - `workspace_id` (int, optional): Workspace ID. `0` means the default workspace.
      * @return \Files\Model\Expectation
      * @throws \Files\Exception\FilesException When validation, configuration or an API request fails.
      */
@@ -883,10 +882,6 @@ class Expectation
 
         if (isset($params['max_open_interval']) && !is_int($params['max_open_interval'])) {
             throw new \Files\Exception\InvalidParameterException('$max_open_interval must be of type int; received ' . gettype(@$params['max_open_interval']));
-        }
-
-        if (isset($params['workspace_id']) && !is_int($params['workspace_id'])) {
-            throw new \Files\Exception\InvalidParameterException('$workspace_id must be of type int; received ' . gettype(@$params['workspace_id']));
         }
 
         $response = Api::sendRequest('/expectations/' . rawurlencode(strval(@$params['id'])) . '', 'PATCH', $params, $this->options);

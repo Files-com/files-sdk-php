@@ -148,7 +148,7 @@ When `true`, list methods such as `Folder::listFor()` fetch every page and retur
 return only the first page. The default value is `true`. Page methods such as `Folder::listForPage()` fetch one page
 at a time, whatever this setting is; see Pagination.
 ```php title="Example setting"
-\Files\Files::$autoPaginate = false
+\Files\Files::$autoPaginate = false;
 ```
 
 #### Base URL
@@ -167,12 +167,12 @@ Supported values:
 
 * `\Files\LogLevel::NONE`
 * `\Files\LogLevel::ERROR`
-* `\Files\LogLevel::WARN`
-* `\Files\LogLevel::INFO` (default)
+* `\Files\LogLevel::WARN` (default)
+* `\Files\LogLevel::INFO`
 * `\Files\LogLevel::DEBUG`
 
 ```php title="Example setting"
-\Files\Files::$logLevel = \Files\LogLevel::DEBUG
+\Files\Files::$logLevel = \Files\LogLevel::DEBUG;
 ```
 
 #### Debug Requests
@@ -180,7 +180,7 @@ Supported values:
 Enable debug logging of API requests. The default value is `false`.
 
 ```php title="Example setting"
-\Files\Files::$debugRequest = true
+\Files\Files::$debugRequest = true;
 ```
 
 #### Debug Response Headers
@@ -188,14 +188,14 @@ Enable debug logging of API requests. The default value is `false`.
 Enable debug logging of API response headers. The default value is `false`.
 
 ```php title="Example setting"
-\Files\Files::$debugResponseHeaders = true
+\Files\Files::$debugResponseHeaders = true;
 ```
 
 #### Connect Timeout
 
 Network connect timeout in seconds. The default value is 30.0.
 ```php title="Example setting"
-\Files\Files::$connectTimeout = 20.0
+\Files\Files::$connectTimeout = 20.0;
 ```
 
 #### Read Timeout
@@ -203,7 +203,7 @@ Network connect timeout in seconds. The default value is 30.0.
 Network read timeout in seconds. The default value is 60.0.
 
 ```php title="Example setting"
-\Files\Files::$readTimeout = 60
+\Files\Files::$readTimeout = 60;
 ```
 
 #### Minimum Retry Delay
@@ -211,7 +211,7 @@ Network read timeout in seconds. The default value is 60.0.
 Minimum network delay in seconds before retrying. The default value is 0.5.
 
 ```php title="Example setting"
-\Files\Files::$minNetworkRetryDelay = 1.0
+\Files\Files::$minNetworkRetryDelay = 1.0;
 ```
 
 #### Maximum Retry Delay
@@ -219,7 +219,7 @@ Minimum network delay in seconds before retrying. The default value is 0.5.
 Maximum network delay in seconds before retrying. The default value is 1.5.
 
 ```php title="Example setting"
-\Files\Files::$maxNetworkRetryDelay = 3.0
+\Files\Files::$maxNetworkRetryDelay = 3.0;
 ```
 
 #### Maximum Network Retries
@@ -227,7 +227,7 @@ Maximum network delay in seconds before retrying. The default value is 1.5.
 Maximum number of retries. The default value is 3.
 
 ```php title="Example setting"
-\Files\Files::$maxNetworkRetries = 5
+\Files\Files::$maxNetworkRetries = 5;
 ```
 
 #### Regional Relocation
